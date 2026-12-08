@@ -15,7 +15,7 @@ struct SettingsSheet: View {
                 Section("Your empire") {
                     LabeledContent("Lifetime \(store.config.currency.primary)", value: BigNumber.format(store.state.lifetimeEarnings))
                     LabeledContent("Times buried", value: "\(store.state.prestigeCount)")
-                    LabeledContent("Businesses run by hand", value: "\(store.state.stats.manualRuns)")
+                    LabeledContent("Dogs in your pack", value: "\(store.config.managers.filter { store.sim.isRecruited($0.id, store.state) }.count)")
                 }
                 Section("About") {
                     LabeledContent("Version", value: GameStore.gameVersion)

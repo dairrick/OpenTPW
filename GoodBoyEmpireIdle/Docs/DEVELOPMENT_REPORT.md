@@ -1,4 +1,27 @@
-# Good Boy Empire: Tycoon — development report (v0.1)
+# Good Boy Empire: Tycoon — development report (v0.2)
+
+## v0.2 changes (after the first Mac playtest, Dec 8, 2026)
+
+Playtest feedback on v0.1 and what changed:
+
+| Feedback | Change |
+|---|---|
+| A new business doesn't run until you put a dog on it | **Every business runs on its own** as soon as it's bought. Manual tapping and Pup Crews are gone. |
+| Dogs should be managers like *AdVenture Communist* (not gates) | Dogs are **passive managers**: each manages a fixed group of businesses (by tag) and permanently boosts their profit / speed / cost. Several dogs can boost the same business; their bonuses add up. Training a dog raises its bonus. No assignment. |
+| The header won't fit more dogs | The header has **one dog slot**: your Top Dog, or whichever pack member is reacting. |
+| Players should pick and name their first dog | New **"pick your Top Dog"** screen at first launch (8 breeds, name up to 16 characters, rename later from the Dogs tab). Breeds are cosmetic. Your dog boosts every business. |
+| Unlock other dogs like Diesel; some breeds paid | Dog `kind`s: **story** (Diesel, Yeti, Astro, Mildred; unlocked by progress, paid in Bones), **premium** (Mochi the Shiba, Biscuit the Bernese, Duchess the Poodle; Golden Bones), **exclusive** (Waffles the French Bulldog, Teddy the Goldendoodle; real-money store items), and **packs that include a dog** (Pug Pals Pack with Pickles the Pug). |
+| v0.1 was a little too fast | Business income scaled to 55%, which puts the efficient bot at about 65% of v0.1's speed (1M Bones 2:32 → 3:58, Bury the Bones 20:28 → 29:28, Maple Street 33:26 → 54:40). |
+
+Dogs without approved art (your dog, every breed, Astro, Mildred) are **drawn in
+code** from colors and shapes in `economy.json` (placeholder art; they switch to
+real sprites automatically when `<dogid>_<pose>` images are added). v0.1 saves
+migrate: progress is kept, the guide restarts and the dog picker appears once.
+
+**Status:** v0.2 has not been compiled yet (written without a Swift toolchain).
+
+---
+
 
 ## 1. Discovery
 
@@ -53,8 +76,9 @@ kept in the original for comparison and are good candidates for later (see §8).
 
 ## 3. Newly created
 
-- **IdleEngine** Swift package (reusable for other Catch-All Creations idle games): config schema, state, rules, formulas, formatting, save store, 25 unit tests.
-- **economy.json**: 3 territories, 19 businesses, 4 dogs, Pup Crew, 11 level milestones, 4 global milestones, 4 boosts, 9 store items, 14 achievements, 7 guide steps.
+- **IdleEngine** Swift package (reusable for other Catch-All Creations idle games): config schema, state, rules, formulas, formatting, save store, 30 unit tests.
+- **economy.json**: 3 territories, 19 businesses, 11 dogs (your dog, 4 story, 3 Golden Bone, 3 store), 8 starter breeds, 11 level milestones, 4 global milestones, 4 boosts, 12 store items, 14 achievements, 6 guide steps.
+- Code-drawn placeholder dog faces (`UI/DogArt.swift`) and the starter picker (`UI/StarterPickerView.swift`).
 - App: GameStore, monetization seams (mock ads, mock purchases, StoreKit 2 purchases, "unavailable" ads for Release), 5-tab UI + sheets, DEBUG developer panel.
 - Business art is **SF Symbol placeholders** on colored tiles (no business artwork existed).
 - `Tools/simulate_economy.py` (pacing simulator), `GoodBoyEmpireIdle.storekit` (StoreKit Testing products).
@@ -63,18 +87,18 @@ kept in the original for comparison and are good candidates for later (see §8).
 
 | System | Status | Notes |
 |---|---|---|
-| Manual production | Functional (code complete) | Tap the business icon to run one cycle; pays out at the end with a floating "+X". |
+| Production | Functional (v0.2 not yet compiled) | Every owned business runs continuously; floating "+X" on each payout. |
+| Starter dog | Functional (not yet compiled) | Pick one of 8 breeds and name it at first launch; rename any time. Boosts every business. |
 | Buying / upgrading | Functional | x1, x10, x25, x100, MAX; exact geometric cost; affordability shown on every button. |
 | Milestones | Functional | Per-business (profit/speed) + territory-wide "every business at level N". |
-| Dog managers | Functional | Recruit, level up (20 levels), assign/move/bench, specialist double bonus, active abilities with cooldowns. |
-| Pup Crew automation | Functional | Generic automation for any business (no bonuses), so 4 dogs don't cap automation. |
+| Dog managers | Functional (not yet compiled) | Passive boosts to the businesses each dog manages; bonuses stack; train to level 20; active abilities with cooldowns. Story dogs (Bones), premium breeds (Golden Bones), exclusives and dog packs (real money, mocked in Debug). |
 | Territories | Functional | Backyard → Maple Street → Downtown Dogtown; each has its own Bones; all keep earning while you're elsewhere. |
-| Prestige "Bury the Bones" | Functional | Buried Treasure = floor(4·√(lifetime / 4M)); +2% profit each; resets coins, levels, crews; keeps dogs (with jobs), territories, Golden Bones, boosts, purchases, achievements. |
+| Prestige "Bury the Bones" | Functional | Buried Treasure = floor(4·√(lifetime / 4M)); +2% profit each; resets coins and levels; keeps the whole pack (with levels), territories, Golden Bones, boosts, purchases, achievements. |
 | Offline earnings | Functional | Cap 3h base (+dog bonuses, +purchase), 50% efficiency, x2 with rewarded ad (always x2 with No Ads). Boost/ability expiry is respected during the absence. |
 | Boosts | Functional | Ad boosts (Treat Frenzy x2 profit, Zoomie Juice x2 speed, daily limits, stack caps) and Golden Bone boosts. |
 | Time warps | Functional | Free daily "Power Nap" (ad) and Golden Bone warps. |
 | Achievements | Functional | 14, Golden Bone rewards, progress bars, claim from the trophy sheet. |
-| First-session guide | Functional | 7 steps that complete by doing (not by reading), with focus highlights and auto-scroll. |
+| First-session guide | Functional | 6 steps, spoken by your dog, Diesel and Yeti, that complete by doing (not by reading), with focus highlights and auto-scroll. |
 | Save / load | Functional | Atomic JSON, backup, corruption recovery, migration hook, generation guard, autosave every 10s + after every purchase + on background. |
 | Rewarded ads | **Simulated (DEV MOCK)** | 1.5s labelled overlay in Debug. Release has no ad network, so ad rewards are disabled. |
 | In-app purchases | **Simulated in Debug / real StoreKit 2 code path in Release** | StoreKit path not tested; products do not exist in App Store Connect. |
@@ -82,7 +106,7 @@ kept in the original for comparison and are good candidates for later (see §8).
 | Sound | Not implemented | None existed in the original either. |
 | Live events | Not implemented | Out of scope for v0.1. |
 
-"Functional" means the code is written end to end. **None of it has been compiled or run yet.**
+"Functional" means the code is written end to end. v0.1 was compiled and played on a Mac; **the v0.2 changes have not been compiled or run yet.**
 
 ## 5. The economic configuration system
 
@@ -91,18 +115,19 @@ kept in the original for comparison and are good candidates for later (see §8).
 - **Multipliers** (`Simulation`): profit = milestones × territory milestones × territory multiplier × (1 + 2%·Treasure) × permanent purchases × active boosts × abilities × (1 + dog profit); speed and cost discounts work the same way. Every modifier comes from config.
 - **One condition language** for unlocks, reveals, achievements and tutorial goals.
 - **Stateless rules:** `IdleSimulation` takes the state as a parameter, so live play, offline catch-up, time warps, tests and the balance simulator all use the same rules.
-- **Pacing (Python simulator, efficient bot tapping 2×/s):** first tap 0:00 → stand Lv 5 at 0:12 → second business 0:27 → Diesel automates 0:28 → Yeti recruited 0:40 → 1M lifetime 2:32 → Bury the Bones available 20:28 (≈20 Treasure = +40%) → Maple Street 33:26 → 1B lifetime 64:38. Real players will be slower; the simulator doesn't use abilities or boosts.
+- **Pacing (v0.2, Python simulator, efficient bot, story dogs only, no dog training):** stand Lv 5 at 0:17 → Dig Spot 0:48 → Diesel 0:55 → Yeti 1:30 → 1M lifetime 3:58 → Astro 10:33 → Bury the Bones available 29:28 → Maple Street 54:40. Real players will be slower; the simulator doesn't train dogs or use abilities, boosts or paid dogs.
 
 ## 6. Known limitations and open issues
 
-1. **App not yet compiled.** The IdleEngine package builds on macOS (Dec 8, 2026): 24 of 25 tests passed; the one failure was a test that forgot Yeti's reveal condition and has been fixed (re-run pending). The iOS app target has not been built yet. Expect small compile fixes on its first build; the riskiest spots are SwiftUI type-checking in large view bodies and Swift 6 concurrency warnings.
+1. **v0.2 not yet compiled.** v0.1 built on macOS (Dec 8, 2026; engine 24 of 25 tests passed, the failure was a test bug since fixed) and ran in the Simulator. The v0.2 rework hasn't been compiled; the riskiest new code is the code-drawn dog art and the Dogs tab.
 2. The Xcode project uses the Xcode 16 synchronized-folder format (objectVersion 77); older Xcode versions can't open it.
 3. Engine tests aren't wired into the app scheme's ⌘U; run them from the package (README §2).
-4. Business art is placeholder SF Symbols; Astro and Mildred have no art.
+4. Business art is placeholder SF Symbols. Only Diesel and Yeti have real art; every other dog (including the player's) is a code-drawn placeholder face.
 5. Economy balance beyond the first hour (Maple Street late game, Downtown, second and later prestige runs) is a first pass only.
 6. The UI re-renders 10×/s from one observable state; fine for 8 rows, but should be profiled on an older device.
 7. No sound, no cloud save, no analytics, no notifications ("your dogs filled the offline cap").
 8. StoreKit product ids are placeholders (`com.example.gbeidle.*`).
+9. Paid dogs give real gameplay bonuses (pay-to-progress). Their bonuses are in the same range as the story dogs, but this needs a fairness review before release.
 
 ## 7. Comparison with the original v0.1
 

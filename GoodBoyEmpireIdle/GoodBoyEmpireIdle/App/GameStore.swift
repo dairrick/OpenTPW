@@ -112,6 +112,32 @@ final class GameStore: ObservableObject {
 
     var unclaimedAchievements: Int { state.achievementsUnlocked.subtracting(state.achievementsClaimed).count }
 
+    /// True until the player has picked and named their first dog.
+    var needsStarterChoice: Bool { state.starterDog == nil }
+
+    var starterID: String { config.starterManager.id }
+
+    func dogName(_ id: String) -> String {
+        guard let m = config.manager(id) else { return id }
+        return sim.displayName(m, state)
+    }
+
+    /// Accent color for a dog's cards and bubbles.
+    func tint(for id: String) -> Color {
+        switch id {
+        case "diesel": return Theme.diesel
+        case "yeti": return Theme.yeti
+        default:
+            guard let m = config.manager(id), m.kind != .starter else { return Theme.diesel }
+            return Theme.color(forRarity: m.rarity)
+        }
+    }
+
+    /// Guide text with the player's dog name filled in.
+    func tutorialText(_ step: TutorialStepConfig) -> String {
+        step.text.replacingOccurrences(of: "{og}", with: dogName(starterID))
+    }
+
     // MARK: - Lifecycle
 
     func activate() {
@@ -199,15 +225,6 @@ final class GameStore: ObservableObject {
 
     // MARK: - Businesses
 
-    func tap(_ ref: BusinessRef) {
-        var started = false
-        mutate { started = sim.tap(ref, &$0) }
-        if started {
-            HapticsService.dig()
-            react(.dig)
-        }
-    }
-
     func buy(_ ref: BusinessRef) {
         guard let b = sim.businessConfig(ref) else { return }
         let before = sim.level(ref, state)
@@ -229,37 +246,41 @@ final class GameStore: ObservableObject {
         }
     }
 
-    func hireCrew(_ ref: BusinessRef) {
-        var result = ActionResult.locked
-        mutate(save: true) { result = sim.hireCrew(ref, &$0) }
-        if result == .ok { HapticsService.purchase(); react(.upgrade) } else { HapticsService.denied() }
-    }
-
     // MARK: - Dogs
 
+    func chooseStarter(breedID: String, name: String) {
+        let first = state.starterDog == nil
+        mutate(save: true) { _ = sim.chooseStarter(breed: breedID, name: name, &$0) }
+        HapticsService.celebrate()
+        if first {
+            barkFor(DogID(rawValue: starterID), pose: .happy, text: "Let's build an empire!")
+        }
+    }
+
     func recruit(_ id: String) {
+        guard let m = config.manager(id) else { return }
+        if m.kind == .exclusive {
+            if let item = m.storeItemID { Task { await buyStoreItem(item) } }
+            return
+        }
         var result = ActionResult.locked
         mutate(save: true) { result = sim.recruit(id, &$0) }
-        if result == .ok, let m = config.manager(id) {
-            HapticsService.celebrate()
-            showToast(icon: "pawprint.fill", title: "\(m.name) joined the empire!", detail: m.title)
-            react(.unlock)
+        if result == .ok {
+            welcome(m)
         } else { HapticsService.denied() }
+    }
+
+    private func welcome(_ m: ManagerConfig) {
+        HapticsService.celebrate()
+        showToast(icon: "pawprint.fill", title: "\(m.name) joined the pack!",
+                  detail: "Now boosting \(sim.managedBusinesses(m).count) businesses.")
+        barkFor(DogID(rawValue: m.id), pose: .excited, text: PackLines.joined.randomElement()!)
     }
 
     func levelUp(_ id: String) {
         var result = ActionResult.locked
         mutate(save: true) { result = sim.levelUp(id, &$0) }
         if result == .ok { HapticsService.purchase(); react(.upgrade) } else { HapticsService.denied() }
-    }
-
-    func assign(_ id: String, to ref: BusinessRef?) {
-        var result = ActionResult.locked
-        mutate(save: true) { result = sim.assign(id, to: ref, &$0) }
-        if result == .ok {
-            HapticsService.purchase()
-            if ref != nil { barkFor(DogID(rawValue: id), pose: .happy, trigger: .petted) }
-        }
     }
 
     func activateAbility(_ id: String) {
@@ -304,6 +325,10 @@ final class GameStore: ObservableObject {
         }
         let coinsBefore = coins
         mutate(save: true) { _ = sim.completePurchase(id, &$0, now: now) }
+        if let dogID = item.grants.dogs?.first, let m = config.manager(dogID) {
+            welcome(m)
+            return
+        }
         HapticsService.celebrate()
         let gained = coins - coinsBefore
         let detail = item.grants.timeWarpSeconds != nil ? "+\(BigNumber.format(gained)) \(config.currency.primary)" : item.description
@@ -393,18 +418,24 @@ final class GameStore: ObservableObject {
 
     // MARK: - Dog reactions (reused DogReactions table)
 
+    /// Picks one dog from the pack to react. Diesel and Yeti use the original
+    /// game's lines; every other dog (including the player's own) uses
+    /// `PackLines`. The player's dog reacts most often.
     func react(_ trigger: ReactionTrigger) {
-        let recruited = Set(state.managers.filter { $0.value.recruited }.map { DogID(rawValue: $0.key) })
-        let options = (DogReactions.table[trigger] ?? []).filter { recruited.contains($0.dog) }
+        var options: [DogReaction] = (DogReactions.table[trigger] ?? []).filter { sim.isRecruited($0.dog.rawValue, state) }
+        if let lines = PackLines.table[trigger] {
+            let others = config.managers.filter { sim.isRecruited($0.id, state) && $0.id != "diesel" && $0.id != "yeti" }
+            for m in others {
+                let weight = m.kind == .starter ? 3 : 1
+                for _ in 0..<weight {
+                    options.append(DogReaction(dog: DogID(rawValue: m.id), pose: lines.pose, lines: lines.lines, bubbleChance: lines.bubbleChance))
+                }
+            }
+        }
         guard let r = options.randomElement() else { return }
         let text = Double.random(in: 0...1) <= r.bubbleChance ? r.lines.randomElement() : nil
         if text == nil && bark != nil { return }
         showBark(Bark(dog: r.dog, pose: r.pose, text: text))
-    }
-
-    private func barkFor(_ dog: DogID, pose: DogPose, trigger: ReactionTrigger) {
-        let line = DogReactions.table[trigger]?.first { $0.dog == dog }?.lines.randomElement()
-        showBark(Bark(dog: dog, pose: pose, text: line))
     }
 
     private func barkFor(_ dog: DogID, pose: DogPose, text: String) {

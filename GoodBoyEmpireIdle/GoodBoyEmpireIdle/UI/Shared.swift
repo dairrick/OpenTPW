@@ -30,19 +30,17 @@ enum ConditionText {
             return c.value <= 1 ? "Open \(name)" : "Reach level \(n) on \(name)"
         case .businessesOwned: return "Own \(n) businesses in \(territoryName)"
         case .totalLevels: return "Reach \(n) total levels in \(territoryName)"
-        case .automatedCount: return "Automate \(n) businesses in \(territoryName)"
-        case .managersRecruited: return "Recruit \(n) dogs"
+        case .managersRecruited: return "Have \(n) dogs in your pack"
         case .prestigeCount: return "\(config.currency.prestigeAction) \(n) time(s)"
-        case .manualRuns: return "Run a business by hand \(n) time(s)"
         case .territoryUnlocked: return "Open \(territoryName)"
         }
     }
 }
 
-/// Round dog portrait cut from the dog's real sprite (head and shoulders).
-/// Falls back to the original project's paw-print stand-in when no art exists
-/// yet (Astro and Mildred are waiting for reference-approved art).
+/// Round dog portrait: head and shoulders cut from the real sprite when art
+/// exists (Diesel, Yeti), otherwise the code-drawn face (placeholder art).
 struct DogAvatar: View {
+    @EnvironmentObject var store: GameStore
     let manager: ManagerConfig
     var size: CGFloat = 44
     var pose: DogPose = .idle
@@ -50,9 +48,10 @@ struct DogAvatar: View {
 
     var body: some View {
         let dog = DogID(rawValue: manager.id)
-        let tint = Color(hex: manager.portrait.coatHex)
+        let portrait = store.sim.portrait(manager, store.state)
+        let tint = store.tint(for: manager.id)
         ZStack {
-            Circle().fill(tint.opacity(0.22))
+            Circle().fill(tint.opacity(0.18))
             if let art = PoseLibrary.image(for: dog, pose: pose) {
                 Image(uiImage: art.image)
                     .resizable()
@@ -62,16 +61,35 @@ struct DogAvatar: View {
                     .offset(y: size * 0.08)
                     .clipShape(Circle())
             } else {
-                Image(systemName: "pawprint.fill")
-                    .font(.system(size: size * 0.42, weight: .bold))
-                    .foregroundStyle(tint)
+                DrawnDogHead(portrait: portrait, size: size * 0.92)
+                    .offset(y: size * 0.04)
+                    .clipShape(Circle())
             }
         }
         .frame(width: size, height: size)
         .overlay(Circle().strokeBorder(tint.opacity(0.9), lineWidth: max(1.5, size * 0.05)))
         .saturation(dimmed ? 0 : 1)
         .opacity(dimmed ? 0.5 : 1)
-        .accessibilityLabel(manager.name)
+        .accessibilityLabel(store.dogName(manager.id))
+    }
+}
+
+/// Up to three overlapping dog faces plus "+N" (used on business rows).
+struct DogStack: View {
+    let managers: [ManagerConfig]
+    var size: CGFloat = 30
+
+    var body: some View {
+        HStack(spacing: -size * 0.35) {
+            ForEach(managers.prefix(3)) { m in DogAvatar(manager: m, size: size) }
+            if managers.count > 3 {
+                Text("+\(managers.count - 3)")
+                    .font(.game(.caption2, weight: .heavy)).foregroundStyle(Theme.ink)
+                    .frame(width: size, height: size)
+                    .background(Circle().fill(Theme.card))
+                    .overlay(Circle().strokeBorder(Theme.ink.opacity(0.2)))
+            }
+        }
     }
 }
 

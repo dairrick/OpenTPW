@@ -50,6 +50,7 @@ struct RootView: View {
         .overlay(alignment: .top) { ToastView().padding(.top, 4) }
         .overlay { if store.adInProgress { MockAdOverlay(label: store.ads.label) } }
         .overlay { if store.purchaseInProgress { ProgressView().controlSize(.large).padding(30).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20)) } }
+        .fullScreenCover(isPresented: starterBinding) { StarterPickerView().interactiveDismissDisabled() }
         .sheet(isPresented: offlineBinding) { WelcomeBackSheet().interactiveDismissDisabled() }
         .sheet(isPresented: $showAchievements) { AchievementsSheet() }
         .sheet(isPresented: $showSettings) { SettingsSheet() }
@@ -64,14 +65,18 @@ struct RootView: View {
         var b: [GameTab: Bool] = [:]
         b[.treasure] = sim.canPrestige(s)
         b[.dogs] = store.config.managers.contains { m in
-            s.managers[m.id]?.recruited != true && sim.isRevealed(m, s) && store.coins >= m.recruitCostCoins
+            m.kind == .story && !sim.isRecruited(m.id, s) && sim.isRevealed(m, s) && store.coins >= m.recruitCostCoins
         } || sim.currentTutorialStep(s)?.focusTab == "dogs"
         b[.map] = store.config.territories.contains { sim.canUnlock(territory: $0.id, s) == .ok }
         return b
     }
 
+    private var starterBinding: Binding<Bool> {
+        Binding(get: { store.needsStarterChoice }, set: { _ in })
+    }
+
     private var offlineBinding: Binding<Bool> {
-        Binding(get: { store.state.pendingOffline != nil && !store.adInProgress }, set: { _ in })
+        Binding(get: { store.state.pendingOffline != nil && !store.adInProgress && !store.needsStarterChoice }, set: { _ in })
     }
 
     private var noticeBinding: Binding<Bool> {
@@ -152,32 +157,31 @@ struct HeaderView: View {
     }
 }
 
-/// Recruited founders (Diesel, Yeti) shown in the header, reacting with the
-/// original game's poses and speech lines.
+/// One dog slot in the header: your Top Dog, or whichever pack member is
+/// reacting right now (with the original game's poses and speech bubbles).
+/// A single slot keeps the header tidy however big the pack gets.
 struct HeaderDogs: View {
     @EnvironmentObject var store: GameStore
 
     var body: some View {
-        let dogs = [DogID.diesel, DogID.yeti].filter { store.state.managers[$0.rawValue]?.recruited == true }
-        HStack(alignment: .bottom, spacing: -6) {
-            ForEach(dogs, id: \.self) { dog in
-                let barking = store.bark?.dog == dog
-                DogSpriteView(dog: dog, pose: barking ? store.bark!.pose : .idle,
-                              height: dog == .diesel ? 58 : 46, facingLeft: dog == .yeti,
-                              hopCount: barking ? 1 : 0)
-                    .overlay(alignment: .top) {
-                        if barking, let text = store.bark?.text {
-                            SpeechBubbleView(text: text, tint: Theme.color(for: dog))
-                                .fixedSize()
-                                .offset(x: dog == .diesel ? -50 : -40, y: -6)
-                                .transition(.scale.combined(with: .opacity))
-                                .zIndex(2)
-                        }
-                    }
+        let bark = store.bark
+        let dogID = bark?.dog.rawValue ?? store.starterID
+        PackDogView(managerID: dogID, pose: bark?.pose ?? .idle, height: 56,
+                    hopCount: bark == nil ? 0 : 1)
+            .id(dogID)
+            .transition(.scale.combined(with: .opacity))
+            .overlay(alignment: .top) {
+                if let text = bark?.text {
+                    SpeechBubbleView(text: text, tint: store.tint(for: dogID))
+                        .fixedSize()
+                        .offset(x: -70, y: -6)
+                        .transition(.scale.combined(with: .opacity))
+                        .zIndex(2)
+                }
             }
-        }
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: store.bark)
-        .frame(height: 60)
+            .frame(width: 64, height: 60)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: bark)
+            .accessibilityLabel(store.dogName(dogID))
     }
 }
 

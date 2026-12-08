@@ -9,22 +9,18 @@ public struct BusinessRef: Codable, Hashable {
     }
 }
 
+/// Every owned business runs on its own; only its level and cycle progress are saved.
 public struct BusinessState: Codable, Hashable {
     public var level: Int = 0
-    public var crewHired: Bool = false
     /// Fraction of the current cycle completed, 0..<1.
     public var progress: Double = 0
-    /// A manual (non-automated) cycle is in progress.
-    public var running: Bool = false
 
     public init(level: Int = 0) { self.level = level }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         level = try c.decodeIfPresent(Int.self, forKey: .level) ?? 0
-        crewHired = try c.decodeIfPresent(Bool.self, forKey: .crewHired) ?? false
         progress = try c.decodeIfPresent(Double.self, forKey: .progress) ?? 0
-        running = try c.decodeIfPresent(Bool.self, forKey: .running) ?? false
     }
 }
 
@@ -48,7 +44,6 @@ public struct TerritoryState: Codable, Hashable {
 public struct ManagerState: Codable, Hashable {
     public var recruited: Bool = false
     public var level: Int = 1
-    public var assignment: BusinessRef?
     public var abilityActiveUntil: Date?
     public var abilityReadyAt: Date?
 
@@ -58,10 +53,16 @@ public struct ManagerState: Codable, Hashable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         recruited = try c.decodeIfPresent(Bool.self, forKey: .recruited) ?? false
         level = try c.decodeIfPresent(Int.self, forKey: .level) ?? 1
-        assignment = try c.decodeIfPresent(BusinessRef.self, forKey: .assignment)
         abilityActiveUntil = try c.decodeIfPresent(Date.self, forKey: .abilityActiveUntil)
         abilityReadyAt = try c.decodeIfPresent(Date.self, forKey: .abilityReadyAt)
     }
+}
+
+/// The dog the player picked and named at the start.
+public struct StarterDog: Codable, Hashable {
+    public var breedID: String
+    public var name: String
+    public init(breedID: String, name: String) { self.breedID = breedID; self.name = name }
 }
 
 public struct ActiveBoost: Codable, Hashable {
@@ -102,7 +103,6 @@ public struct Purchases: Codable, Hashable {
 }
 
 public struct Stats: Codable, Hashable {
-    public var manualRuns: Int = 0
     public var levelsBought: Int = 0
     public var clockAnomalies: Int = 0
     public var offlineSessions: Int = 0
@@ -111,7 +111,6 @@ public struct Stats: Codable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        manualRuns = try c.decodeIfPresent(Int.self, forKey: .manualRuns) ?? 0
         levelsBought = try c.decodeIfPresent(Int.self, forKey: .levelsBought) ?? 0
         clockAnomalies = try c.decodeIfPresent(Int.self, forKey: .clockAnomalies) ?? 0
         offlineSessions = try c.decodeIfPresent(Int.self, forKey: .offlineSessions) ?? 0
@@ -135,7 +134,8 @@ public struct Settings: Codable, Hashable {
 /// after new fields are added. `schemaVersion`, `deviceID`, `updatedAt` and
 /// `saveGeneration` exist so a future cloud sync can resolve conflicts.
 public struct GameState: Codable, Hashable {
-    public static let currentSchemaVersion = 1
+    /// 2: businesses run on their own, dogs manage by specialty, starter dog.
+    public static let currentSchemaVersion = 2
 
     public var schemaVersion: Int = GameState.currentSchemaVersion
     public var deviceID: String = UUID().uuidString
@@ -149,6 +149,8 @@ public struct GameState: Codable, Hashable {
     public var activeTerritoryID: String = ""
     public var territories: [String: TerritoryState] = [:]
     public var managers: [String: ManagerState] = [:]
+    /// nil until the player has picked and named their first dog.
+    public var starterDog: StarterDog?
 
     public var goldenBones: Double = 0
     public var pedigree: Double = 0
@@ -180,6 +182,7 @@ public struct GameState: Codable, Hashable {
         activeTerritoryID = try c.decodeIfPresent(String.self, forKey: .activeTerritoryID) ?? ""
         territories = try c.decodeIfPresent([String: TerritoryState].self, forKey: .territories) ?? [:]
         managers = try c.decodeIfPresent([String: ManagerState].self, forKey: .managers) ?? [:]
+        starterDog = try c.decodeIfPresent(StarterDog.self, forKey: .starterDog)
         goldenBones = try c.decodeIfPresent(Double.self, forKey: .goldenBones) ?? 0
         pedigree = try c.decodeIfPresent(Double.self, forKey: .pedigree) ?? 0
         lifetimeEarnings = try c.decodeIfPresent(Double.self, forKey: .lifetimeEarnings) ?? 0

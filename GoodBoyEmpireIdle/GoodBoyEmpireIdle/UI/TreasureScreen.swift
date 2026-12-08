@@ -23,10 +23,10 @@ struct TreasureScreen: View {
         return ScrollView {
             VStack(spacing: 12) {
                 HStack(alignment: .bottom, spacing: 12) {
-                    DogSpriteView(dog: .diesel, pose: .dig, height: 90).frame(width: 90)
+                    PackDogView(managerID: store.starterID, pose: .dig, height: 90).frame(width: 90)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(cur.prestigeAction).font(.game(.title2, weight: .heavy)).foregroundStyle(Theme.ink)
-                        Text("Diesel buries your fortune in the backyard. You start the empire over, but the \(cur.prestige) stays buried forever and every business earns more.")
+                        Text("\(store.dogName(store.starterID)) buries your fortune in the backyard. You start the empire over, but the \(cur.prestige) stays buried forever and every business earns more.")
                             .font(.game(.footnote)).foregroundStyle(Theme.inkSoft)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -56,12 +56,11 @@ struct TreasureScreen: View {
                 HStack(alignment: .top, spacing: 10) {
                     listCard(title: "Starts over", icon: "arrow.counterclockwise", tint: Theme.diesel, items: [
                         "\(cur.primary) in every territory",
-                        "Business levels",
-                        "Pup Crews"
+                        "Business levels"
                     ])
                     listCard(title: "You keep", icon: "lock.shield.fill", tint: Theme.leaf, items: [
                         "\(cur.prestige) (and its bonus)",
-                        "Dogs, their levels and jobs",
+                        "Your whole pack and their levels",
                         "Opened territories",
                         cur.premium,
                         "Boosts, purchases, achievements"
@@ -88,7 +87,7 @@ struct TreasureScreen: View {
             Button("Bury +\(BigNumber.format(claimable)) \(cur.prestige)", role: .destructive) { store.prestige() }
             Button("Not yet", role: .cancel) {}
         } message: {
-            Text("Your businesses, Pup Crews and \(cur.primary) start over. Your dogs, territories and \(cur.premium) stay. Profit becomes \(NumberFormatting.multiplier(bonusAfter)).")
+            Text("Your businesses and \(cur.primary) start over. Your dogs, territories and \(cur.premium) stay. Profit becomes \(NumberFormatting.multiplier(bonusAfter)).")
         }
     }
 

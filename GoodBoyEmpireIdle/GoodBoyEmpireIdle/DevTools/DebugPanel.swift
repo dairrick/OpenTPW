@@ -18,7 +18,7 @@ struct DebugPanel: View {
             }
             Section("Unlocks") {
                 Button("Open every business in this territory") { store.debugUnlockAllBusinesses() }
-                Button("Recruit every dog") { store.debugRecruitAll() }
+                Button("Recruit every dog (incl. paid)") { store.debugRecruitAll() }
                 Button("Open every territory") { store.debugUnlockAllTerritories() }
                 Button("Make Bury the Bones available") { store.debugMakePrestigeEligible() }
                 Button("Reset ability cooldowns") { store.debugResetAbilityCooldowns() }
@@ -39,6 +39,8 @@ struct DebugPanel: View {
                 Button("Simulate rewarded ad: Treat Frenzy") { Task { await store.claimBoost("treatFrenzy") } }
                 Button("Simulate purchase: Starter Pack") { Task { await store.buyStoreItem("starterPack") } }
                 Button("Simulate purchase: No Ads Forever") { Task { await store.buyStoreItem("noAds") } }
+                Button("Simulate purchase: Waffles (dog)") { Task { await store.buyStoreItem("dogWaffles") } }
+                Button("Simulate purchase: Pug Pals Pack") { Task { await store.buyStoreItem("pugPack") } }
             }
             Section("Save") {
                 Button("Save now") { store.save() }

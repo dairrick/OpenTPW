@@ -76,6 +76,51 @@
       "productID": "com.example.gbeidle.gb1600",
       "referenceName": "Vault of Golden Bones",
       "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "3915520671",
+      "localizations": [
+        {
+          "description": "Pickles the Pug, 200 Golden Bones and 4h Golden Kibble.",
+          "displayName": "Pug Pals Pack",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.example.gbeidle.pugpack",
+      "referenceName": "Pug Pals Pack",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "3.99",
+      "familyShareable": false,
+      "internalID": "3915520672",
+      "localizations": [
+        {
+          "description": "Store-exclusive French Bulldog manager.",
+          "displayName": "Waffles the French Bulldog",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.example.gbeidle.waffles",
+      "referenceName": "Waffles the French Bulldog",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "3915520673",
+      "localizations": [
+        {
+          "description": "Store-exclusive Goldendoodle manager.",
+          "displayName": "Teddy the Goldendoodle",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.example.gbeidle.teddy",
+      "referenceName": "Teddy the Goldendoodle",
+      "type": "NonConsumable"
     }
   ],
   "settings": {

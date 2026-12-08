@@ -22,7 +22,6 @@ public enum BuyAmount: Hashable {
 public struct CollectionEvent: Hashable {
     public var ref: BusinessRef
     public var amount: Double
-    public var manual: Bool
 }
 
 public enum ActionResult: Equatable {
@@ -32,12 +31,6 @@ public enum ActionResult: Equatable {
     case unavailable(String)
 
     public var succeeded: Bool { self == .ok }
-}
-
-/// A recruited manager currently assigned to a business.
-public struct AssignedManager {
-    public var config: ManagerConfig
-    public var state: ManagerState
 }
 
 /// What a purchase button should show.
@@ -135,7 +128,6 @@ public struct IdleSimulation {
             var ms = s.managers[m.id] ?? ManagerState()
             if m.startsRecruited { ms.recruited = true }
             ms.level = min(max(1, ms.level), m.maxLevel)
-            if let a = ms.assignment, businessConfig(a) == nil { ms.assignment = nil }
             s.managers[m.id] = ms
         }
         func clean(_ v: Double) -> Double { v.isFinite && v >= 0 ? v : 0 }
@@ -147,35 +139,58 @@ public struct IdleSimulation {
             s.activeTerritoryID = config.territories.first?.id ?? ""
         }
         if s.tutorialStep < 0 { s.tutorialStep = 0 }
-    }
-
-    // MARK: - Managers and automation
-
-    public func assignedManager(_ ref: BusinessRef, _ s: GameState) -> AssignedManager? {
-        for m in config.managers {
-            if let ms = s.managers[m.id], ms.recruited, ms.assignment == ref {
-                return AssignedManager(config: m, state: ms)
-            }
+        if let d = s.starterDog, config.breed(d.breedID) == nil {
+            s.starterDog = StarterDog(breedID: config.starterBreeds[0].id, name: d.name)
         }
-        return nil
     }
+
+    // MARK: - Managers (dogs)
 
     public func managerStats(_ m: ManagerConfig, level: Int) -> ManagerStats {
         m.baseStats + m.perLevelStats * Double(max(0, level - 1))
     }
 
-    public func isSpecialist(_ m: ManagerConfig, for b: BusinessConfig) -> Bool {
-        !Set(m.specialtyTags).isDisjoint(with: b.tags)
+    public func manages(_ m: ManagerConfig, _ b: BusinessConfig) -> Bool {
+        m.managesEverything || !Set(m.manages).isDisjoint(with: b.tags)
     }
 
-    /// Stats a manager actually applies at a business (specialists get a bonus).
-    public func effectiveStats(_ m: ManagerConfig, level: Int, at b: BusinessConfig) -> ManagerStats {
-        let base = managerStats(m, level: level)
-        return isSpecialist(m, for: b) ? base * config.specialtyBonusFactor : base
+    /// Every business (in config order) a dog manages.
+    public func managedBusinesses(_ m: ManagerConfig) -> [BusinessRef] {
+        config.territories.flatMap { t in
+            t.businesses.filter { manages(m, $0) }.map { BusinessRef(territoryID: t.id, businessID: $0.id) }
+        }
     }
 
-    public func isAutomated(_ ref: BusinessRef, _ s: GameState) -> Bool {
-        businessState(ref, s).crewHired || assignedManager(ref, s) != nil
+    public func isRecruited(_ id: String, _ s: GameState) -> Bool { s.managers[id]?.recruited == true }
+
+    /// Recruited dogs that manage a business.
+    public func managers(of ref: BusinessRef, _ s: GameState) -> [ManagerConfig] {
+        guard let b = businessConfig(ref) else { return [] }
+        return config.managers.filter { isRecruited($0.id, s) && manages($0, b) }
+    }
+
+    /// Sum of the bonuses every recruited dog managing this business gives it.
+    public func managedStats(_ ref: BusinessRef, _ s: GameState) -> ManagerStats {
+        managers(of: ref, s).reduce(ManagerStats()) { sum, m in
+            sum + managerStats(m, level: s.managers[m.id]?.level ?? 1)
+        }
+    }
+
+    /// The player's first dog's name ("Your dog" until it is chosen).
+    public func displayName(_ m: ManagerConfig, _ s: GameState) -> String {
+        guard m.kind == .starter else { return m.name }
+        return s.starterDog?.name ?? "Your dog"
+    }
+
+    /// The breed shown for a dog (the chosen breed for the player's first dog).
+    public func breedName(_ m: ManagerConfig, _ s: GameState) -> String? {
+        guard m.kind == .starter else { return m.breed }
+        return s.starterDog.flatMap { config.breed($0.breedID)?.name }
+    }
+
+    public func portrait(_ m: ManagerConfig, _ s: GameState) -> ManagerPortrait {
+        guard m.kind == .starter, let d = s.starterDog, let b = config.breed(d.breedID) else { return m.portrait }
+        return b.portrait
     }
 
     // MARK: - Multipliers
@@ -221,15 +236,15 @@ public struct IdleSimulation {
     }
 
     func abilityFactor(_ kind: AbilityConfig.Kind, _ ref: BusinessRef, _ s: GameState, now: Date) -> Double {
+        guard let b = businessConfig(ref) else { return 1 }
         var f = 1.0
         for m in config.managers where m.ability.kind == kind {
-            guard let ms = s.managers[m.id], ms.recruited, let until = ms.abilityActiveUntil, until > now,
-                  let a = ms.assignment else { continue }
+            guard let ms = s.managers[m.id], ms.recruited, let until = ms.abilityActiveUntil, until > now else { continue }
             switch kind {
-            case .profitAssigned, .speedAssigned, .discountAssigned:
-                if a == ref { f *= m.ability.factor }
-            case .profitTerritory:
-                if a.territoryID == ref.territoryID { f *= m.ability.factor }
+            case .profitManaged, .speedManaged, .discountManaged:
+                if manages(m, b) { f *= m.ability.factor }
+            case .profitAll, .speedAll:
+                f *= m.ability.factor
             }
         }
         return f
@@ -247,11 +262,9 @@ public struct IdleSimulation {
         m *= prestigeMultiplier(s)
         m *= s.purchases.permanentProfitMultiplier
         m *= boostFactor(.profit, s, now: now)
-        m *= abilityFactor(.profitAssigned, ref, s, now: now)
-        m *= abilityFactor(.profitTerritory, ref, s, now: now)
-        if let am = assignedManager(ref, s) {
-            m *= 1 + effectiveStats(am.config, level: am.state.level, at: b).profit
-        }
+        m *= abilityFactor(.profitManaged, ref, s, now: now)
+        m *= abilityFactor(.profitAll, ref, s, now: now)
+        m *= 1 + managedStats(ref, s).profit
         return m
     }
 
@@ -259,22 +272,17 @@ public struct IdleSimulation {
         guard let b = businessConfig(ref) else { return 1 }
         var m = milestoneFactor(b, level: level(ref, s), kind: .speed)
         m *= boostFactor(.speed, s, now: now)
-        m *= abilityFactor(.speedAssigned, ref, s, now: now)
-        if let am = assignedManager(ref, s) {
-            m *= 1 + effectiveStats(am.config, level: am.state.level, at: b).speed
-        }
+        m *= abilityFactor(.speedManaged, ref, s, now: now)
+        m *= abilityFactor(.speedAll, ref, s, now: now)
+        m *= 1 + managedStats(ref, s).speed
         return m
     }
 
     /// Multiplier applied to upgrade prices (1 = full price).
     public func costMultiplier(_ ref: BusinessRef, _ s: GameState, now: Date) -> Double {
-        guard let b = businessConfig(ref) else { return 1 }
-        var discount = 0.0
-        if let am = assignedManager(ref, s) {
-            discount = effectiveStats(am.config, level: am.state.level, at: b).discount
-        }
-        let clamped = min(max(0, discount), config.maxDiscount)
-        return (1 - clamped) * abilityFactor(.discountAssigned, ref, s, now: now)
+        guard businessConfig(ref) != nil else { return 1 }
+        let clamped = min(max(0, managedStats(ref, s).discount), config.maxDiscount)
+        return (1 - clamped) * abilityFactor(.discountManaged, ref, s, now: now)
     }
 
     public func cycleSeconds(_ ref: BusinessRef, _ s: GameState, now: Date) -> Double {
@@ -287,9 +295,9 @@ public struct IdleSimulation {
         return min(Self.maxValue, b.baseRevenue * Double(level(ref, s)) * profitMultiplier(ref, s, now: now))
     }
 
-    /// Steady-state income of an automated business (0 if not automated / not owned).
+    /// Steady-state income of a business (0 if not owned).
     public func incomePerSecond(_ ref: BusinessRef, _ s: GameState, now: Date) -> Double {
-        guard level(ref, s) > 0, isAutomated(ref, s) else { return 0 }
+        guard level(ref, s) > 0 else { return 0 }
         return revenuePerCycle(ref, s, now: now) / cycleSeconds(ref, s, now: now)
     }
 
@@ -317,15 +325,8 @@ public struct IdleSimulation {
             return Double(s.territories[territoryID]?.businesses.values.filter { $0.level > 0 }.count ?? 0)
         case .totalLevels:
             return Double(s.territories[territoryID]?.businesses.values.reduce(0) { $0 + $1.level } ?? 0)
-        case .automatedCount:
-            guard let t = config.territory(territoryID) else { return 0 }
-            return Double(t.businesses.filter {
-                let r = BusinessRef(territoryID: t.id, businessID: $0.id)
-                return level(r, s) > 0 && isAutomated(r, s)
-            }.count)
-        case .managersRecruited: return Double(s.managers.values.filter { $0.recruited }.count)
+        case .managersRecruited: return Double(config.managers.filter { isRecruited($0.id, s) }.count)
         case .prestigeCount: return Double(s.prestigeCount)
-        case .manualRuns: return Double(s.stats.manualRuns)
         case .territoryUnlocked: return s.territories[territoryID]?.unlocked == true ? 1 : 0
         }
     }
@@ -341,8 +342,8 @@ public struct IdleSimulation {
 
     // MARK: - Ticking
 
-    /// Advances live play by `dt` seconds. Automated businesses run continuously;
-    /// a manual cycle pays once and stops. Returns completed collections.
+    /// Advances live play by `dt` seconds. Every owned business runs
+    /// continuously. Returns completed collections.
     @discardableResult
     public func advance(_ s: inout GameState, by dt: Double, now: Date) -> [CollectionEvent] {
         guard dt > 0, dt.isFinite else { return [] }
@@ -351,30 +352,18 @@ public struct IdleSimulation {
             for b in t.businesses {
                 let r = BusinessRef(territoryID: t.id, businessID: b.id)
                 guard var bs = s.territories[t.id]?.businesses[b.id], bs.level > 0 else { continue }
-                let auto = isAutomated(r, s)
-                guard auto || bs.running else { continue }
                 let cycle = cycleSeconds(r, s, now: now)
-                let revenue = revenuePerCycle(r, s, now: now)
                 bs.progress += dt / cycle
                 var amount = 0.0
                 if bs.progress >= 1 {
-                    if auto {
-                        let cycles = floor(bs.progress)
-                        bs.progress -= cycles
-                        bs.running = true
-                        amount = cycles * revenue
-                    } else {
-                        bs.progress = 0
-                        bs.running = false
-                        amount = revenue
-                    }
-                } else if auto {
-                    bs.running = true
+                    let cycles = floor(bs.progress)
+                    bs.progress -= cycles
+                    amount = cycles * revenuePerCycle(r, s, now: now)
                 }
                 s.territories[t.id]?.businesses[b.id] = bs
                 if amount > 0 {
                     credit(amount, to: t.id, &s)
-                    events.append(CollectionEvent(ref: r, amount: amount, manual: !auto))
+                    events.append(CollectionEvent(ref: r, amount: amount))
                 }
             }
         }
@@ -392,18 +381,6 @@ public struct IdleSimulation {
     }
 
     // MARK: - Player actions: businesses
-
-    /// Starts a manual production cycle. Returns false if it can't start.
-    @discardableResult
-    public func tap(_ ref: BusinessRef, _ s: inout GameState) -> Bool {
-        guard var bs = s.territories[ref.territoryID]?.businesses[ref.businessID],
-              bs.level > 0, !bs.running, !isAutomated(ref, s) else { return false }
-        bs.running = true
-        bs.progress = 0
-        s.territories[ref.territoryID]?.businesses[ref.businessID] = bs
-        s.stats.manualRuns += 1
-        return true
-    }
 
     public func isBusinessUnlocked(_ ref: BusinessRef, _ s: GameState) -> Bool {
         guard let b = businessConfig(ref), s.territories[ref.territoryID]?.unlocked == true else { return false }
@@ -448,35 +425,40 @@ public struct IdleSimulation {
         return p.quantity
     }
 
-    public func crewCost(_ ref: BusinessRef) -> Double {
-        guard let b = businessConfig(ref) else { return .infinity }
-        return config.pupCrew.costs[b.id] ?? b.baseCost * config.pupCrew.fallbackCostMultiplier
-    }
-
-    @discardableResult
-    public func hireCrew(_ ref: BusinessRef, _ s: inout GameState) -> ActionResult {
-        let bs = businessState(ref, s)
-        guard bs.level > 0 else { return .locked }
-        guard !bs.crewHired else { return .unavailable("Already hired") }
-        let cost = crewCost(ref)
-        guard coins(ref.territoryID, s) >= cost else { return .notEnough }
-        s.territories[ref.territoryID]!.coins -= cost
-        s.territories[ref.territoryID]!.businesses[ref.businessID]!.crewHired = true
-        return .ok
-    }
-
     // MARK: - Player actions: managers
 
     public func isRevealed(_ m: ManagerConfig, _ s: GameState) -> Bool {
-        if s.managers[m.id]?.recruited == true { return true }
+        if isRecruited(m.id, s) { return true }
         guard let c = m.revealCondition else { return true }
         return evaluate(c, s)
     }
 
+    /// Picks and names the player's first dog. Can be called again later to
+    /// rename or change breed (it is purely cosmetic).
+    @discardableResult
+    public func chooseStarter(breed breedID: String, name rawName: String, _ s: inout GameState) -> ActionResult {
+        guard let breed = config.breed(breedID) else { return .unavailable("Unknown breed") }
+        s.starterDog = StarterDog(breedID: breed.id, name: Self.cleanDogName(rawName, fallback: breed.suggestedName))
+        s.managers[config.starterManager.id, default: ManagerState()].recruited = true
+        return .ok
+    }
+
+    public static let maxDogNameLength = 16
+
+    public static func cleanDogName(_ raw: String, fallback: String) -> String {
+        let trimmed = raw.components(separatedBy: .controlCharacters).joined()
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = String(trimmed.prefix(maxDogNameLength)).trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? fallback : name
+    }
+
+    /// Recruits a story dog (Bones) or premium dog (Golden Bones). Exclusive
+    /// dogs only join through their store item.
     @discardableResult
     public func recruit(_ id: String, _ s: inout GameState) -> ActionResult {
         guard let m = config.manager(id) else { return .unavailable("Unknown dog") }
-        guard s.managers[id]?.recruited != true else { return .unavailable("Already on the team") }
+        guard !isRecruited(id, s) else { return .unavailable("Already in the pack") }
+        guard m.kind != .exclusive else { return .unavailable("Available in the store") }
         guard isRevealed(m, s) else { return .locked }
         let territory = s.activeTerritoryID
         guard coins(territory, s) >= m.recruitCostCoins, s.goldenBones >= m.recruitCostGoldenBones else { return .notEnough }
@@ -502,30 +484,15 @@ public struct IdleSimulation {
         return .ok
     }
 
-    /// Assigns a manager to a business (nil = bench them). A business holds one
-    /// manager; whoever was there goes back to the bench.
-    @discardableResult
-    public func assign(_ id: String, to ref: BusinessRef?, _ s: inout GameState) -> ActionResult {
-        guard let ms = s.managers[id], ms.recruited else { return .locked }
-        if let ref {
-            guard level(ref, s) > 0 else { return .locked }
-            for (otherID, other) in s.managers where otherID != id && other.assignment == ref {
-                s.managers[otherID]!.assignment = nil
-            }
-        }
-        s.managers[id]!.assignment = ref
-        return .ok
-    }
-
     public func abilityReady(_ id: String, _ s: GameState, now: Date) -> Bool {
-        guard let ms = s.managers[id], ms.recruited, ms.assignment != nil else { return false }
+        guard let ms = s.managers[id], ms.recruited else { return false }
         return (ms.abilityReadyAt ?? .distantPast) <= now
     }
 
     @discardableResult
     public func activateAbility(_ id: String, _ s: inout GameState, now: Date) -> ActionResult {
         guard let m = config.manager(id) else { return .unavailable("Unknown dog") }
-        guard s.managers[id]?.assignment != nil else { return .unavailable("Assign this dog to a business first") }
+        guard isRecruited(id, s) else { return .locked }
         guard abilityReady(id, s, now: now) else { return .unavailable("Still recharging") }
         s.managers[id]!.abilityActiveUntil = now.addingTimeInterval(m.ability.durationSeconds)
         s.managers[id]!.abilityReadyAt = now.addingTimeInterval(m.ability.cooldownSeconds)
@@ -609,6 +576,7 @@ public struct IdleSimulation {
         if let m = g.permanentProfitMultiplier { s.purchases.permanentProfitMultiplier *= m }
         if let h = g.extraOfflineHours { s.purchases.extraOfflineHours += h }
         if let w = g.timeWarpSeconds { _ = timeWarp(seconds: w, &s, now: now) }
+        for d in g.dogs ?? [] where config.manager(d) != nil { s.managers[d, default: ManagerState()].recruited = true }
         return .ok
     }
 
@@ -715,8 +683,8 @@ public struct IdleSimulation {
         return EconomyMath.lifetimeNeeded(forPrestigeTotal: next, divisor: p.divisor, scale: p.scale, exponent: p.exponent)
     }
 
-    /// Resets businesses, coins and crews in every territory; keeps pedigree,
-    /// dogs (recruitment, levels, assignments), golden bones, purchases,
+    /// Resets businesses and coins in every territory; keeps pedigree,
+    /// dogs (recruitment, levels), golden bones, purchases,
     /// achievements, active boosts and (by config) territory unlocks.
     @discardableResult
     public func prestige(_ s: inout GameState) -> Double {
@@ -802,22 +770,14 @@ public struct IdleSimulation {
         let cap = offlineCapSeconds(s)
         let credited = min(away, cap)
         let efficiency = offlineEfficiency(s)
-        var earnings = projectedEarnings(s, start: last, seconds: credited, efficiency: efficiency)
+        let earnings = projectedEarnings(s, start: last, seconds: credited, efficiency: efficiency)
 
         for t in config.territories where s.territories[t.id]?.unlocked == true {
             for b in t.businesses {
                 let r = BusinessRef(territoryID: t.id, businessID: b.id)
                 guard var bs = s.territories[t.id]?.businesses[b.id], bs.level > 0 else { continue }
-                if isAutomated(r, s) {
-                    let cycle = cycleSeconds(r, s, now: last)
-                    bs.progress = (bs.progress + credited / cycle).truncatingRemainder(dividingBy: 1)
-                    bs.running = true
-                } else if bs.running {
-                    // A manual cycle that was in progress finishes while away.
-                    earnings[t.id, default: 0] += revenuePerCycle(r, s, now: last)
-                    bs.running = false
-                    bs.progress = 0
-                }
+                let cycle = cycleSeconds(r, s, now: last)
+                bs.progress = (bs.progress + credited / cycle).truncatingRemainder(dividingBy: 1)
                 s.territories[t.id]?.businesses[b.id] = bs
             }
         }

@@ -11,10 +11,10 @@ public struct EconomyConfig: Codable {
     public var buyAmounts: [Int]
     public var territories: [TerritoryConfig]
     public var managers: [ManagerConfig]
-    public var pupCrew: PupCrewConfig
+    /// Breeds offered when the player picks (and names) their first dog.
+    public var starterBreeds: [BreedConfig]
     public var milestoneSchedule: [MilestoneConfig]
     public var globalMilestones: [GlobalMilestoneConfig]
-    public var specialtyBonusFactor: Double
     public var maxDiscount: Double
     public var prestige: PrestigeConfig
     public var offline: OfflineConfig
@@ -45,16 +45,33 @@ public struct EconomyConfig: Codable {
         }
         var managerIDs = Set<String>()
         for m in managers where !managerIDs.insert(m.id).inserted { problems.append("duplicate manager id \(m.id)") }
+        if managers.filter({ $0.kind == .starter }).count != 1 { problems.append("exactly one manager must have kind \"starter\"") }
+        if starterBreeds.isEmpty { problems.append("no starter breeds") }
+        var breedIDs = Set<String>()
+        for b in starterBreeds where !breedIDs.insert(b.id).inserted { problems.append("duplicate breed id \(b.id)") }
+        let storeIDs = Set(storeItems.map(\.id))
+        for m in managers where m.kind == .exclusive {
+            guard let item = m.storeItemID, storeIDs.contains(item) else {
+                problems.append("exclusive dog \(m.id) needs a storeItemID"); continue
+            }
+            if storeItems.first(where: { $0.id == item })?.grants.dogs?.contains(m.id) != true {
+                problems.append("store item \(item) must grant dog \(m.id)")
+            }
+        }
         var boostIDs = Set<String>()
         for b in boosts where !boostIDs.insert(b.id).inserted { problems.append("duplicate boost id \(b.id)") }
         for item in storeItems {
             if let bid = item.grants.boostID, !boostIDs.contains(bid) { problems.append("store item \(item.id) grants unknown boost \(bid)") }
+            for d in item.grants.dogs ?? [] where !managerIDs.contains(d) { problems.append("store item \(item.id) grants unknown dog \(d)") }
         }
         if !problems.isEmpty { throw ConfigError.invalid(problems) }
     }
 
     public func territory(_ id: String) -> TerritoryConfig? { territories.first { $0.id == id } }
     public func manager(_ id: String) -> ManagerConfig? { managers.first { $0.id == id } }
+    public func breed(_ id: String) -> BreedConfig? { starterBreeds.first { $0.id == id } }
+    /// The player's own first dog (the single manager with kind `starter`).
+    public var starterManager: ManagerConfig { managers.first { $0.kind == .starter } ?? managers[0] }
     public func boost(_ id: String) -> BoostConfig? { boosts.first { $0.id == id } }
     public func storeItem(_ id: String) -> StoreItemConfig? { storeItems.first { $0.id == id } }
 }
@@ -84,10 +101,8 @@ public struct Condition: Codable, Hashable {
         case businessLevel         // target = business id
         case businessesOwned       // target = territory id (default active)
         case totalLevels           // target = territory id (default active)
-        case automatedCount        // target = territory id (default active)
-        case managersRecruited
+        case managersRecruited     // includes the player's first dog
         case prestigeCount
-        case manualRuns
         case territoryUnlocked     // target = territory id
     }
     public var kind: Kind
@@ -129,7 +144,7 @@ public struct BusinessConfig: Codable, Identifiable {
     public var symbol: String           // SF Symbol name (placeholder art)
     public var artAsset: String?        // optional asset-catalog image; used when present
     public var colorHex: String
-    public var tags: [String]           // used for manager specialties
+    public var tags: [String]           // dogs manage businesses by tag
     public var baseCost: Double         // cost of level 1 == purchase price
     public var costGrowth: Double
     public var baseRevenue: Double      // per level, per cycle
@@ -152,12 +167,13 @@ public struct GlobalMilestoneConfig: Codable, Hashable {
     public var profitFactor: Double
 }
 
-// MARK: - Managers (dogs) and generic automation
+// MARK: - Managers (dogs)
 
+/// Bonuses a dog gives every business it manages (offline hours are global).
 public struct ManagerStats: Codable, Hashable {
-    public var profit: Double      // +x% profit on assigned business (0.5 = +50%)
-    public var speed: Double       // +x% speed on assigned business
-    public var discount: Double    // -x% upgrade cost on assigned business
+    public var profit: Double      // +x% profit on managed businesses (0.5 = +50%)
+    public var speed: Double       // +x% speed on managed businesses
+    public var discount: Double    // -x% upgrade cost on managed businesses
     public var offlineHours: Double // added to the global offline cap while recruited
 
     public init(profit: Double = 0, speed: Double = 0, discount: Double = 0, offlineHours: Double = 0) {
@@ -173,10 +189,11 @@ public struct ManagerStats: Codable, Hashable {
 
 public struct AbilityConfig: Codable, Hashable {
     public enum Kind: String, Codable {
-        case profitAssigned     // multiply profit of the assigned business
-        case speedAssigned      // multiply speed of the assigned business
-        case profitTerritory    // multiply profit of every business in the assigned territory
-        case discountAssigned   // multiply upgrade cost of the assigned business (factor < 1)
+        case profitManaged      // multiply profit of every business the dog manages
+        case speedManaged       // multiply speed of every business the dog manages
+        case discountManaged    // multiply upgrade cost of managed businesses (factor < 1)
+        case profitAll          // multiply profit of every business everywhere
+        case speedAll           // multiply speed of every business everywhere
     }
     public var name: String
     public var description: String
@@ -186,26 +203,41 @@ public struct AbilityConfig: Codable, Hashable {
     public var cooldownSeconds: Double
 }
 
+/// How a dog is drawn. Dogs with approved art use `artAsset` sprites; every
+/// other dog is drawn in code from these colors and shapes (placeholder art).
 public struct ManagerPortrait: Codable, Hashable {
     public var coatHex: String
-    public var accentHex: String
-    public var earStyle: String          // "semiDrop" | "upright"
+    public var accentHex: String         // ears / patches
+    public var earStyle: String          // "semiDrop" | "upright" | "floppy" | "folded"
+    public var pattern: String?          // "none" | "mask" | "patch" | "spots" | "saddle" | "blaze"
+    public var muzzleHex: String?
+    public var curly: Bool?              // poodle-ish fluffy outline
     public var artAsset: String?         // e.g. "diesel_idle" when approved art exists
     public var provisional: Bool         // true when appearance is not yet reference-verified
 }
 
 public struct ManagerConfig: Codable, Identifiable {
+    public enum Kind: String, Codable {
+        case starter    // the player's own first dog: they pick the breed and the name
+        case story      // Good Boy Empire characters, unlocked by playing (Bones)
+        case premium    // bought with Golden Bones
+        case exclusive  // only from a real-money store item (`storeItemID`)
+    }
     public var id: String
+    public var kind: Kind
     public var name: String
+    public var breed: String?
     public var title: String             // in-game job title
     public var description: String       // appearance baseline (from character records)
     public var personality: String
     public var rarity: String
-    public var specialtyTags: [String]
+    /// Business tags this dog manages; "*" = every business.
+    public var manages: [String]
     public var startsRecruited: Bool
     public var revealCondition: Condition?
     public var recruitCostCoins: Double
     public var recruitCostGoldenBones: Double
+    public var storeItemID: String?
     public var baseStats: ManagerStats
     public var perLevelStats: ManagerStats
     public var maxLevel: Int
@@ -213,14 +245,17 @@ public struct ManagerConfig: Codable, Identifiable {
     public var levelCostGrowth: Double
     public var ability: AbilityConfig
     public var portrait: ManagerPortrait
+
+    public var managesEverything: Bool { manages.contains("*") }
 }
 
-public struct PupCrewConfig: Codable {
+/// One choice on the "pick your first dog" screen. Cosmetic: every breed plays the same.
+public struct BreedConfig: Codable, Identifiable, Hashable {
+    public var id: String
     public var name: String
-    public var description: String
-    /// Cost per business id. Businesses missing here cost `fallbackCostMultiplier * baseCost`.
-    public var costs: [String: Double]
-    public var fallbackCostMultiplier: Double
+    public var blurb: String
+    public var suggestedName: String
+    public var portrait: ManagerPortrait
 }
 
 // MARK: - Prestige / offline / boosts / store / achievements / tutorial
@@ -266,6 +301,7 @@ public struct StoreGrants: Codable {
     public var removeAds: Bool?
     public var permanentProfitMultiplier: Double?
     public var extraOfflineHours: Double?
+    public var dogs: [String]?           // manager ids that join the pack
 }
 
 public struct StoreItemConfig: Codable, Identifiable {

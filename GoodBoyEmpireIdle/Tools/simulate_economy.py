@@ -7,7 +7,7 @@ EconomyMath.swift) driven by a simple greedy "efficient player" bot. It is used
 to check first-session pacing after editing the config, without Xcode:
 
     python3 Tools/simulate_economy.py            # 60 simulated minutes
-    python3 Tools/simulate_economy.py --minutes 120 --taps-per-second 3
+    python3 Tools/simulate_economy.py --minutes 120
 
 It also validates the JSON structure (same rules as EconomyConfig.validate()).
 Real players are slower than the bot; treat the times as a lower bound.
@@ -62,14 +62,13 @@ class Game:
             self.terr[tc["id"]] = {
                 "unlocked": "unlock" not in tc,
                 "coins": tc["startingCoins"],
-                "biz": {b["id"]: {"level": b["startingLevel"], "crew": False, "progress": 0.0, "running": False}
+                "biz": {b["id"]: {"level": b["startingLevel"], "progress": 0.0}
                         for b in tc["businesses"]},
             }
-        self.managers = {m["id"]: {"recruited": m["startsRecruited"], "level": 1, "assign": None}
+        self.managers = {m["id"]: {"recruited": m["startsRecruited"], "level": 1}
                          for m in cfg["managers"]}
         self.lifetime = 0.0
         self.run = 0.0
-        self.manual_runs = 0
         self.pedigree = 0
         self.active = cfg["territories"][0]["id"]
         self.bconf = {}
@@ -82,23 +81,16 @@ class Game:
         tc, _ = self.bconf[bid]
         return self.terr[tc["id"]]["biz"][bid]["level"]
 
-    def manager_at(self, bid):
+    def managed_stats(self, bid):
+        """Sum of the bonuses of every recruited dog that manages this business."""
+        _, b = self.bconf[bid]
+        total = {"profit": 0.0, "speed": 0.0, "discount": 0.0}
         for m in self.cfg["managers"]:
             st = self.managers[m["id"]]
-            if st["recruited"] and st["assign"] == bid:
-                return m, st
-        return None
-
-    def automated(self, bid):
-        tc, _ = self.bconf[bid]
-        return self.terr[tc["id"]]["biz"][bid]["crew"] or self.manager_at(bid) is not None
-
-    def mstats(self, m, lvl, b):
-        k = lvl - 1
-        st = {key: m["baseStats"][key] + m["perLevelStats"][key] * k for key in m["baseStats"]}
-        if set(m["specialtyTags"]) & set(b["tags"]):
-            st = {key: v * self.cfg["specialtyBonusFactor"] for key, v in st.items()}
-        return st
+            if st["recruited"] and ("*" in m["manages"] or set(m["manages"]) & set(b["tags"])):
+                for key in total:
+                    total[key] += m["baseStats"][key] + m["perLevelStats"][key] * (st["level"] - 1)
+        return total
 
     def milestone_factor(self, b, lvl, kind):
         f = 1.0
@@ -120,23 +112,15 @@ class Game:
         tc, b = self.bconf[bid]
         m = self.milestone_factor(b, self.level(bid), "profit") * self.global_factor(tc["id"]) * tc["incomeMultiplier"]
         m *= 1 + self.pedigree * self.cfg["prestige"]["profitBonusPerPoint"]
-        a = self.manager_at(bid)
-        if a:
-            m *= 1 + self.mstats(a[0], a[1]["level"], b)["profit"]
-        return m
+        return m * (1 + self.managed_stats(bid)["profit"])
 
     def speed(self, bid):
         _, b = self.bconf[bid]
         m = self.milestone_factor(b, self.level(bid), "speed")
-        a = self.manager_at(bid)
-        if a:
-            m *= 1 + self.mstats(a[0], a[1]["level"], b)["speed"]
-        return m
+        return m * (1 + self.managed_stats(bid)["speed"])
 
     def cost_mult(self, bid):
-        _, b = self.bconf[bid]
-        a = self.manager_at(bid)
-        d = self.mstats(a[0], a[1]["level"], b)["discount"] if a else 0
+        d = self.managed_stats(bid)["discount"]
         return 1 - min(max(0, d), self.cfg["maxDiscount"])
 
     def cycle(self, bid):
@@ -165,28 +149,16 @@ class Game:
                 bs = ts["biz"][b["id"]]
                 if bs["level"] == 0:
                     continue
-                auto = self.automated(b["id"])
-                if not auto and not bs["running"]:
-                    continue
-                c = self.cycle(b["id"])
-                rev = self.revenue(b["id"])
-                bs["progress"] += dt / c
+                bs["progress"] += dt / self.cycle(b["id"])
                 if bs["progress"] >= 1:
-                    if auto:
-                        n = math.floor(bs["progress"])
-                        bs["progress"] -= n
-                        self.credit(tc["id"], n * rev)
-                    else:
-                        bs["progress"] = 0
-                        bs["running"] = False
-                        self.credit(tc["id"], rev)
-                elif auto:
-                    bs["running"] = True
+                    n = math.floor(bs["progress"])
+                    bs["progress"] -= n
+                    self.credit(tc["id"], n * self.revenue(b["id"]))
         self.t += dt
 
 
 # ---------------------------------------------------------------- bot
-def run(cfg, minutes, taps_per_second):
+def run(cfg, minutes):
     g = Game(cfg)
     events = {}
 
@@ -195,34 +167,14 @@ def run(cfg, minutes, taps_per_second):
             events[name] = g.t
 
     dt = 0.1
-    tap_budget = 0.0
-    crew_costs = cfg["pupCrew"]["costs"]
     while g.t < minutes * 60:
-        # Player taps idle manual businesses (limited taps per second).
-        tap_budget = min(tap_budget + taps_per_second * dt, 3)
-        for tc in cfg["territories"]:
-            ts = g.terr[tc["id"]]
-            if not ts["unlocked"] or tc["id"] != g.active:
-                continue
-            for b in tc["businesses"]:
-                bs = ts["biz"][b["id"]]
-                if bs["level"] > 0 and not bs["running"] and not g.automated(b["id"]) and tap_budget >= 1:
-                    bs["running"] = True
-                    bs["progress"] = 0
-                    g.manual_runs += 1
-                    tap_budget -= 1
-                    mark("first tap")
         g.advance(dt)
 
         tid = g.active
         ts = g.terr[tid]
         tc = next(t for t in cfg["territories"] if t["id"] == tid)
 
-        # Tutorial-driven step: assign Diesel once two businesses are owned.
         owned = sum(1 for b in tc["businesses"] if ts["biz"][b["id"]]["level"] > 0)
-        if owned >= 2 and g.managers["diesel"]["assign"] is None:
-            g.managers["diesel"]["assign"] = tc["businesses"][0]["id"]
-            mark("first automation (Diesel assigned)")
 
         # Greedy purchases: best payback first, repeated while affordable.
         for _ in range(50):
@@ -241,12 +193,9 @@ def run(cfg, minutes, taps_per_second):
                 if lvl == 0:
                     gain *= 3  # unlocking new businesses is worth more to a player
                 options.append((c / gain, c, "level", bid))
-                if lvl > 0 and not g.automated(bid):
-                    cc = crew_costs.get(bid, b["baseCost"] * cfg["pupCrew"]["fallbackCostMultiplier"])
-                    options.append((cc / max(g.rate(bid), 1e-12) * 0.5, cc, "crew", bid))
             for m in cfg["managers"]:
                 st = g.managers[m["id"]]
-                if not st["recruited"]:
+                if not st["recruited"] and m["kind"] == "story":
                     rc = m.get("revealCondition")
                     visible = rc is None or (rc["kind"] == "lifetimeEarnings" and g.lifetime >= rc["value"]) \
                         or (rc["kind"] == "businessesOwned" and owned >= rc["value"]) \
@@ -271,16 +220,9 @@ def run(cfg, minutes, taps_per_second):
                         lv = ts["biz"][target]["level"]
                         if target == tc["businesses"][0]["id"] and lv in (5, 10, 25):
                             mark(f"{target} level {lv}")
-                    elif kind == "crew":
-                        ts["biz"][target]["crew"] = True
-                        mark(f"crew {target}")
                     elif kind == "recruit":
                         g.managers[target]["recruited"] = True
                         mark(f"recruit {target}")
-                        best = max((b2["id"] for b2 in tc["businesses"]
-                                    if ts["biz"][b2["id"]]["level"] > 0 and g.manager_at(b2["id"]) is None),
-                                   key=lambda x: g.rate(x), default=None)
-                        g.managers[target]["assign"] = best
                     elif kind == "unlockTerritory":
                         g.terr[target]["unlocked"] = True
                         g.active = target  # the bot moves on to the new territory
@@ -314,6 +256,12 @@ def validate(cfg):
         bid = item["grants"].get("boostID")
         if bid and bid not in boost_ids:
             problems.append("unknown boost " + bid)
+    if sum(1 for m in cfg["managers"] if m["kind"] == "starter") != 1:
+        problems.append("exactly one starter dog required")
+    store_ids = {i["id"]: i for i in cfg["storeItems"]}
+    for m in cfg["managers"]:
+        if m["kind"] == "exclusive" and m["id"] not in store_ids.get(m.get("storeItemID"), {}).get("grants", {}).get("dogs", []):
+            problems.append("exclusive dog without a store item: " + m["id"])
     for tstep in cfg["tutorial"]:
         if tstep["speaker"] not in {m["id"] for m in cfg["managers"]}:
             problems.append("unknown speaker " + tstep["speaker"])
@@ -327,7 +275,6 @@ def fmt(sec):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=60)
-    ap.add_argument("--taps-per-second", type=float, default=2.0)
     ap.add_argument("--config", default=CONFIG)
     a = ap.parse_args()
     with open(a.config) as f:
@@ -338,14 +285,14 @@ def main():
         sys.exit(1)
     print("config OK:", sum(len(t["businesses"]) for t in cfg["territories"]), "businesses,",
           len(cfg["managers"]), "dogs,", len(cfg["achievements"]), "achievements")
-    g, events = run(cfg, a.minutes, a.taps_per_second)
+    g, events = run(cfg, a.minutes)
     for name, t in sorted(events.items(), key=lambda kv: kv[1]):
         print(f"  {fmt(t):>9}  {name}")
     print(f"after {a.minutes:.0f} min: lifetime {g.lifetime:.3g}, "
           f"claimable {cfg['currency']['prestige']} {prestige_total(g.lifetime, cfg['prestige'])}")
     for tid, ts in g.terr.items():
         if ts["unlocked"]:
-            print(f"  {tid}: " + ", ".join(f"{k}={v['level']}{'*' if g.automated(k) else ''}"
+            print(f"  {tid}: " + ", ".join(f"{k}={v['level']}"
                                            for k, v in ts["biz"].items() if v["level"]))
 
 

@@ -24,7 +24,7 @@ struct EmpireScreen: View {
                     ForEach(Array(territory.businesses.enumerated()), id: \.element.id) { index, b in
                         let ref = store.ref(b)
                         if store.sim.level(ref, s) > 0 {
-                            BusinessRow(business: b, ref: ref, onManager: { managerSheet = ref })
+                            BusinessRow(business: b, ref: ref, onDogs: { managerSheet = ref })
                                 .id(b.id)
                         } else if index == firstUnowned {
                             NewBusinessRow(business: b, ref: ref).id(b.id)
@@ -45,7 +45,7 @@ struct EmpireScreen: View {
             }
         }
         .sheet(item: $managerSheet) { ref in
-            ManagerSheet(ref: ref).presentationDetents([.medium, .large])
+            BusinessDogsSheet(ref: ref, tab: $tab).presentationDetents([.medium, .large])
         }
     }
 }
@@ -60,14 +60,13 @@ struct BusinessRow: View {
     @EnvironmentObject var store: GameStore
     let business: BusinessConfig
     let ref: BusinessRef
-    let onManager: () -> Void
+    let onDogs: () -> Void
 
     var body: some View {
         let s = store.state
         let sim = store.sim
         let now = store.now
         let bs = sim.businessState(ref, s)
-        let automated = sim.isAutomated(ref, s)
         let cycle = sim.cycleSeconds(ref, s, now: now)
         let revenue = sim.revenuePerCycle(ref, s, now: now)
         let fast = cycle < 0.25
@@ -76,42 +75,29 @@ struct BusinessRow: View {
         let tint = Color(hex: business.colorHex)
 
         HStack(alignment: .top, spacing: 12) {
-            // Icon = the "run" button for manual businesses.
-            Button { store.tap(ref) } label: {
-                SymbolTile(symbol: business.symbol, colorHex: business.colorHex, size: 64)
-                    .overlay(alignment: .bottom) {
-                        Text("Lv \(bs.level)")
-                            .font(.game(.caption2, weight: .heavy)).monospacedDigit()
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 6).padding(.vertical, 1)
-                            .background(Capsule().fill(Theme.ink.opacity(0.75)))
-                            .offset(y: 7)
-                    }
-                    .overlay {
-                        if !automated && !bs.running {
-                            RoundedRectangle(cornerRadius: 17, style: .continuous)
-                                .strokeBorder(Color.white, lineWidth: 3)
-                                .shadow(color: tint, radius: focused ? 8 : 3)
-                        }
-                    }
-                    .scaleEffect(!automated && !bs.running && focused ? 1.06 : 1)
-                    .animation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true), value: focused && !bs.running)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(automated ? "\(business.name), running automatically" : "Run \(business.name)")
-            .overlay(alignment: .top) { CoinPopView(pop: store.pops[business.id]) }
+            SymbolTile(symbol: business.symbol, colorHex: business.colorHex, size: 64)
+                .overlay(alignment: .bottom) {
+                    Text("Lv \(bs.level)")
+                        .font(.game(.caption2, weight: .heavy)).monospacedDigit()
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(Capsule().fill(Theme.ink.opacity(0.75)))
+                        .offset(y: 7)
+                }
+                .overlay(alignment: .top) { CoinPopView(pop: store.pops[business.id]) }
+                .accessibilityLabel("\(business.name), level \(bs.level)")
 
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .center) {
                     Text(business.name)
                         .font(.game(.headline, weight: .heavy))
                         .foregroundStyle(Theme.ink)
                         .lineLimit(1).minimumScaleFactor(0.75)
                     Spacer(minLength: 4)
-                    ManagerBadge(ref: ref, focused: focused && !automated, action: onManager)
+                    ManagingDogsButton(ref: ref, action: onDogs)
                 }
 
-                // Production progress
+                // Production progress (always running)
                 ZStack {
                     GameProgressBar(value: fast ? 1 : bs.progress, tint: tint, height: 24)
                         .animation(.linear(duration: GameStore.tickSeconds), value: bs.progress)
@@ -119,7 +105,7 @@ struct BusinessRow: View {
                         Text(fast ? "+\(BigNumber.rate(revenue / cycle))/sec" : "+\(BigNumber.format(revenue))")
                             .font(.game(.subheadline, weight: .heavy)).monospacedDigit()
                         Spacer()
-                        Text(statusText(bs: bs, automated: automated, cycle: cycle))
+                        Text(fast ? "" : NumberFormatting.duration(max(0, (1 - bs.progress) * cycle)))
                             .font(.game(.caption, weight: .bold)).monospacedDigit()
                     }
                     .foregroundStyle(.white)
@@ -138,13 +124,6 @@ struct BusinessRow: View {
             }
         }
         .gameCard(tint: focused ? Theme.diesel : nil, padding: 12)
-    }
-
-    private func statusText(bs: BusinessState, automated: Bool, cycle: Double) -> String {
-        if automated || bs.running {
-            return NumberFormatting.duration(max(0, (1 - bs.progress) * cycle))
-        }
-        return "Tap to run"
     }
 }
 
@@ -202,45 +181,29 @@ struct MilestoneProgress: View {
     }
 }
 
-/// Manager slot: assigned dog's face, Pup Crew icon, or an empty "+" slot.
-struct ManagerBadge: View {
+/// The faces of the dogs boosting this business; tap for details.
+struct ManagingDogsButton: View {
     @EnvironmentObject var store: GameStore
     let ref: BusinessRef
-    let focused: Bool
     let action: () -> Void
-    @State private var pulse = false
 
     var body: some View {
+        let dogs = store.sim.managers(of: ref, store.state)
+        let boost = store.sim.managedStats(ref, store.state)
         Button(action: action) {
-            Group {
-                if let am = store.sim.assignedManager(ref, store.state) {
-                    DogAvatar(manager: am.config, size: 36)
-                        .overlay(alignment: .bottomTrailing) { abilityDot(am) }
-                } else if store.sim.businessState(ref, store.state).crewHired {
-                    Circle().fill(Theme.leaf.opacity(0.2)).frame(width: 36, height: 36)
-                        .overlay(Image(systemName: "pawprint.2.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.leaf))
-                        .overlay(Circle().strokeBorder(Theme.leaf, lineWidth: 2))
-                } else {
-                    Circle().strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
-                        .foregroundStyle(focused ? Theme.diesel : Theme.inkSoft.opacity(0.6))
-                        .frame(width: 36, height: 36)
-                        .overlay(Image(systemName: "plus").font(.system(size: 14, weight: .heavy)).foregroundStyle(focused ? Theme.diesel : Theme.inkSoft))
-                        .scaleEffect(focused && pulse ? 1.15 : 1)
-                        .onAppear { withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { pulse = true } }
+            HStack(spacing: 4) {
+                DogStack(managers: dogs, size: 28)
+                if boost.profit > 0 {
+                    Text("+\(BigNumber.percent(boost.profit))")
+                        .font(.game(.caption2, weight: .heavy)).monospacedDigit()
+                        .foregroundStyle(Theme.leaf)
                 }
             }
-            .frame(width: 44, height: 44)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Manager")
-    }
-
-    @ViewBuilder private func abilityDot(_ am: AssignedManager) -> some View {
-        if store.sim.abilityReady(am.config.id, store.state, now: store.now) {
-            Circle().fill(Theme.bone).frame(width: 12, height: 12)
-                .overlay(Image(systemName: "bolt.fill").font(.system(size: 7, weight: .heavy)).foregroundStyle(.white))
-        }
+        .accessibilityLabel("Dogs managing this business: \(dogs.map { store.dogName($0.id) }.joined(separator: ", "))")
     }
 }
 
@@ -383,100 +346,84 @@ struct TutorialCard: View {
     @Binding var tab: GameTab
 
     var body: some View {
-        let dog = DogID(rawValue: step.speaker)
+        let tint = store.tint(for: step.speaker)
         HStack(alignment: .bottom, spacing: 10) {
-            DogSpriteView(dog: dog, pose: .happy, height: 64)
-                .frame(width: 60)
+            PackDogView(managerID: step.speaker, pose: .happy, height: 64)
+                .frame(width: 64)
             VStack(alignment: .leading, spacing: 8) {
-                Text(step.text)
+                Text(store.tutorialText(step))
                     .font(.game(.subheadline, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     if let focus = step.focusTab, let t = GameTab(rawValue: focus) {
                         Button("Go to \(t.title)") { tab = t }
-                            .buttonStyle(ChunkyButtonStyle(tint: Theme.color(for: dog), enabled: true))
+                            .buttonStyle(ChunkyButtonStyle(tint: tint, enabled: true))
                     }
                     if step.completion.kind == .never {
                         Button("Got it!") { store.dismissTutorialStep() }
-                            .buttonStyle(ChunkyButtonStyle(tint: Theme.color(for: dog), enabled: true))
+                            .buttonStyle(ChunkyButtonStyle(tint: tint, enabled: true))
                     }
                 }
             }
             Spacer(minLength: 0)
         }
-        .gameCard(tint: Theme.color(for: dog), padding: 12)
+        .gameCard(tint: tint, padding: 12)
         .transition(.scale.combined(with: .opacity))
     }
 }
 
-// MARK: - Manager assignment sheet
+// MARK: - Who manages this business
 
-struct ManagerSheet: View {
+struct BusinessDogsSheet: View {
     @EnvironmentObject var store: GameStore
     @Environment(\.dismiss) private var dismiss
     let ref: BusinessRef
+    @Binding var tab: GameTab
 
     var body: some View {
         let s = store.state
         let sim = store.sim
         let b = sim.businessConfig(ref)!
-        let current = sim.assignedManager(ref, s)
+        let all = store.config.managers.filter { sim.manages($0, b) }
+        let pack = all.filter { sim.isRecruited($0.id, s) }
+        let others = all.filter { !sim.isRecruited($0.id, s) && sim.isRevealed($0, s) }
+        let total = sim.managedStats(ref, s)
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
-                    SectionTitle(title: "Who runs \(b.name)?",
-                                 subtitle: "Assigned dogs run the business automatically and add their bonuses. Specialists earn double bonuses.")
-                    ForEach(store.config.managers.filter { s.managers[$0.id]?.recruited == true }) { m in
-                        let ms = s.managers[m.id]!
-                        let stats = sim.effectiveStats(m, level: ms.level, at: b)
-                        let here = current?.config.id == m.id
+                    SectionTitle(title: b.name,
+                                 subtitle: "Runs on its own. Every dog who manages it adds their bonus: \(total.summary(includeOffline: false)).")
+                    ForEach(pack) { m in
+                        let lvl = s.managers[m.id]?.level ?? 1
                         HStack(spacing: 12) {
                             DogAvatar(manager: m, size: 52)
                             VStack(alignment: .leading, spacing: 3) {
-                                HStack(spacing: 6) {
-                                    Text("\(m.name) · Lv \(ms.level)").font(.game(.headline, weight: .heavy)).foregroundStyle(Theme.ink)
-                                    if sim.isSpecialist(m, for: b) { Pill(text: "Specialist", tint: Theme.leaf) }
-                                }
-                                Text(stats.summary(includeOffline: false)).font(.game(.caption, weight: .semibold)).foregroundStyle(Theme.inkSoft)
-                                if let a = ms.assignment, a != ref, let other = sim.businessConfig(a) {
-                                    Text("Currently running \(other.name)").font(.game(.caption2)).foregroundStyle(Theme.inkSoft)
-                                }
+                                Text("\(store.dogName(m.id)) · Lv \(lvl)").font(.game(.headline, weight: .heavy)).foregroundStyle(Theme.ink)
+                                Text(sim.managerStats(m, level: lvl).summary(includeOffline: false))
+                                    .font(.game(.caption, weight: .semibold)).foregroundStyle(Theme.inkSoft)
                             }
                             Spacer(minLength: 0)
-                            Button(here ? "Bench" : "Assign") {
-                                store.assign(m.id, to: here ? nil : ref)
-                                if !here { dismiss() }
-                            }
-                            .buttonStyle(ChunkyButtonStyle(tint: here ? Theme.inkSoft : Theme.diesel, enabled: true))
                         }
-                        .gameCard(tint: here ? Theme.diesel : nil, padding: 12)
+                        .gameCard(tint: store.tint(for: m.id), padding: 12)
                     }
-
-                    let crewHired = sim.businessState(ref, s).crewHired
-                    HStack(spacing: 12) {
-                        Circle().fill(Theme.leaf.opacity(0.2)).frame(width: 52, height: 52)
-                            .overlay(Image(systemName: "pawprint.2.fill").font(.title3.bold()).foregroundStyle(Theme.leaf))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(store.config.pupCrew.name).font(.game(.headline, weight: .heavy)).foregroundStyle(Theme.ink)
-                            Text(store.config.pupCrew.description).font(.game(.caption)).foregroundStyle(Theme.inkSoft)
-                        }
-                        Spacer(minLength: 0)
-                        if crewHired {
-                            Label("Hired", systemImage: "checkmark.circle.fill").font(.game(.subheadline, weight: .heavy)).foregroundStyle(Theme.leaf)
-                        } else {
-                            PriceButton(title: "Hire", cost: sim.crewCost(ref), affordable: sim.coins(ref.territoryID, s) >= sim.crewCost(ref), tint: Theme.leaf) {
-                                store.hireCrew(ref)
+                    if !others.isEmpty {
+                        Text("Could also manage it").font(.game(.subheadline, weight: .heavy)).foregroundStyle(Theme.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        ForEach(others) { m in
+                            HStack(spacing: 12) {
+                                DogAvatar(manager: m, size: 44, dimmed: true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(store.dogName(m.id)).font(.game(.subheadline, weight: .heavy)).foregroundStyle(Theme.ink)
+                                    Text(sim.managerStats(m, level: 1).summary(includeOffline: false))
+                                        .font(.game(.caption)).foregroundStyle(Theme.inkSoft)
+                                }
+                                Spacer(minLength: 0)
                             }
-                            .fixedSize()
+                            .gameCard(padding: 10)
                         }
-                    }
-                    .gameCard(padding: 12)
-
-                    let locked = store.config.managers.filter { s.managers[$0.id]?.recruited != true }
-                    if !locked.isEmpty {
-                        Text("More dogs can be recruited on the Dogs tab.")
-                            .font(.game(.footnote)).foregroundStyle(Theme.inkSoft)
+                        Button("See them on the Dogs tab") { tab = .dogs; dismiss() }
+                            .buttonStyle(ChunkyButtonStyle(tint: Theme.diesel, enabled: true))
                     }
                 }
                 .padding(16)

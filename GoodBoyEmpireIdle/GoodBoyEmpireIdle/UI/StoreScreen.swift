@@ -216,15 +216,10 @@ struct WelcomeBackSheet: View {
         let removeAds = store.state.purchases.removeAds
         let mult = store.config.offline.adMultiplier
         VStack(spacing: 14) {
-            HStack(alignment: .bottom, spacing: -8) {
-                DogSpriteView(dog: .diesel, pose: .greet, height: 90)
-                if store.state.managers["yeti"]?.recruited == true {
-                    DogSpriteView(dog: .yeti, pose: .greet, height: 70, facingLeft: true)
-                }
-            }
+            PackDogView(managerID: store.starterID, pose: .greet, height: 90)
             Text("While you were away…").font(.game(.title2, weight: .heavy)).foregroundStyle(Theme.ink)
             if let report {
-                Text("Your dogs kept the empire running for \(NumberFormatting.duration(report.creditedSeconds)).")
+                Text("\(store.dogName(store.starterID)) and the pack kept the empire running for \(NumberFormatting.duration(report.creditedSeconds)).")
                     .font(.game(.subheadline)).foregroundStyle(Theme.inkSoft).multilineTextAlignment(.center)
                 HStack(spacing: 8) {
                     BoneIcon(size: 34)
@@ -240,10 +235,6 @@ struct WelcomeBackSheet: View {
                 if report.awaySeconds > report.creditedSeconds + 1 {
                     Text("Away \(NumberFormatting.duration(report.awaySeconds)); dogs work up to \(NumberFormatting.duration(report.capSeconds)) at a time. Recruit and train dogs for longer shifts.")
                         .font(.game(.caption)).foregroundStyle(Theme.inkSoft).multilineTextAlignment(.center)
-                }
-                if total == 0 {
-                    Text("Tip: only automated businesses earn while you're away. Assign a dog or hire a Pup Crew!")
-                        .font(.game(.caption, weight: .semibold)).foregroundStyle(Theme.diesel).multilineTextAlignment(.center)
                 }
             }
             VStack(spacing: 10) {

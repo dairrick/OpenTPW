@@ -1,56 +1,92 @@
 import SwiftUI
 import IdleEngine
 
-/// Recruit, level up, assign and use each dog's ability.
+/// The pack: every dog is a manager who boosts the businesses they manage.
+/// Your own dog first, then story dogs you unlock by playing, then breeds
+/// bought with Golden Bones, then store exclusives.
 struct DogsScreen: View {
     @EnvironmentObject var store: GameStore
+    @State private var editingStarter = false
 
     var body: some View {
+        let s = store.state
+        let sim = store.sim
+        let all = store.config.managers
+        let pack = all.filter { sim.isRecruited($0.id, s) }
+        let story = all.filter { $0.kind == .story && !sim.isRecruited($0.id, s) }
+        let premium = all.filter { $0.kind == .premium && !sim.isRecruited($0.id, s) }
+        let exclusive = all.filter { $0.kind == .exclusive && !sim.isRecruited($0.id, s) }
+
         ScrollView {
             VStack(spacing: 12) {
-                Image("dogs_hero")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(height: 120)
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
-                    .accessibilityLabel("Diesel and Yeti")
-                SectionTitle(title: "The Pack",
-                             subtitle: "Dogs run businesses automatically, add bonuses, and earn double on their specialties. They stay with you when you \(store.config.currency.prestigeAction.lowercased()).")
-                ForEach(store.config.managers) { m in
-                    DogCard(manager: m)
+                SectionTitle(title: "Your Pack · \(pack.count)",
+                             subtitle: "Every business runs on its own. Each dog manages a group of businesses and boosts them. Train dogs to boost more. Dogs stay when you \(store.config.currency.prestigeAction.lowercased()).")
+                ForEach(pack) { m in DogCard(manager: m, onRename: { editingStarter = true }) }
+
+                if !story.isEmpty {
+                    SectionTitle(title: "Join as you grow", subtitle: "Good Boy Empire regulars. They show up as your empire grows.")
+                    ForEach(story) { m in DogCard(manager: m) }
+                }
+                if !premium.isEmpty {
+                    SectionTitle(title: "Golden Bone breeds", subtitle: "Recruit with \(store.config.currency.premium). Earn them from achievements or the store.")
+                    ForEach(premium) { m in DogCard(manager: m) }
+                }
+                if !exclusive.isEmpty {
+                    SectionTitle(title: "Store exclusives", subtitle: "Designer and fan-favorite breeds, only in the store.")
+                    ForEach(exclusive) { m in DogCard(manager: m) }
                 }
             }
             .padding(16)
         }
+        .sheet(isPresented: $editingStarter) { StarterPickerView(isEditing: true) }
     }
 }
 
 struct DogCard: View {
     @EnvironmentObject var store: GameStore
     let manager: ManagerConfig
+    var onRename: (() -> Void)? = nil
 
     var body: some View {
         let s = store.state
         let sim = store.sim
         let ms = s.managers[manager.id] ?? ManagerState()
         let revealed = sim.isRevealed(manager, s)
+        let tint = store.tint(for: manager.id)
 
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
-                portrait(recruited: ms.recruited, revealed: revealed)
+                PackDogView(managerID: manager.id, pose: ms.recruited ? .happy : .sit, height: 76)
+                    .frame(width: 76)
+                    .saturation(revealed ? (ms.recruited ? 1 : 0.6) : 0)
+                    .opacity(revealed ? 1 : 0.5)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        Text(revealed ? manager.name : "???").font(.game(.title3, weight: .heavy)).foregroundStyle(Theme.ink)
+                        Text(revealed ? store.dogName(manager.id) : "???")
+                            .font(.game(.title3, weight: .heavy)).foregroundStyle(Theme.ink)
+                            .lineLimit(1).minimumScaleFactor(0.7)
                         RarityBadge(rarity: manager.rarity)
-                        if manager.portrait.provisional { Pill(text: "Art pending", tint: Theme.inkSoft) }
+                    }
+                    if let breed = sim.breedName(manager, s), revealed {
+                        Text(breed).font(.game(.caption, weight: .heavy)).foregroundStyle(tint)
                     }
                     Text(manager.title).font(.game(.caption, weight: .bold)).foregroundStyle(Theme.inkSoft)
                     if revealed {
                         Text(manager.personality).font(.game(.footnote)).foregroundStyle(Theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if manager.portrait.provisional && revealed {
+                        Pill(text: "Art pending", tint: Theme.inkSoft)
+                    }
                 }
                 Spacer(minLength: 0)
+                if manager.kind == .starter, let onRename {
+                    Button(action: onRename) {
+                        Image(systemName: "pencil.circle.fill").font(.title2).foregroundStyle(Theme.inkSoft)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Rename or change breed")
+                }
             }
 
             if !revealed {
@@ -58,84 +94,74 @@ struct DogCard: View {
                     Label(ConditionText.describe(c, config: store.config), systemImage: "lock.fill")
                         .font(.game(.footnote, weight: .semibold)).foregroundStyle(Theme.inkSoft)
                 }
-            } else if !ms.recruited {
-                statsBlock(level: 1)
-                HStack {
-                    Text("Wants to join your empire.").font(.game(.footnote)).foregroundStyle(Theme.inkSoft)
-                    Spacer()
-                    PriceButton(title: "Recruit", cost: manager.recruitCostCoins,
-                                affordable: store.coins >= manager.recruitCostCoins && s.goldenBones >= manager.recruitCostGoldenBones,
-                                tint: Theme.color(for: DogID(rawValue: manager.id))) {
-                        store.recruit(manager.id)
-                    }
-                    .fixedSize()
-                }
             } else {
-                statsBlock(level: ms.level)
-                assignmentRow(ms)
-                abilityRow(ms)
-                levelRow(ms)
+                managesBlock(level: ms.recruited ? ms.level : 1)
+                if ms.recruited {
+                    abilityRow(ms)
+                    levelRow(ms)
+                } else {
+                    recruitRow()
+                }
             }
         }
-        .gameCard(tint: ms.recruited ? Theme.color(for: DogID(rawValue: manager.id)) : nil)
+        .gameCard(tint: ms.recruited ? tint : nil)
     }
 
-    @ViewBuilder private func portrait(recruited: Bool, revealed: Bool) -> some View {
-        let dog = DogID(rawValue: manager.id)
-        if revealed, PoseLibrary.image(for: dog, pose: .idle) != nil {
-            DogSpriteView(dog: dog, pose: recruited ? .happy : .sit, height: 84)
-                .frame(width: 80)
-                .saturation(recruited ? 1 : 0.3)
-        } else {
-            DogAvatar(manager: manager, size: 72, dimmed: !revealed)
-        }
-    }
-
-    private func statsBlock(level: Int) -> some View {
+    private func managesBlock(level: Int) -> some View {
         let stats = store.sim.managerStats(manager, level: level)
+        let count = store.sim.managedBusinesses(manager).count
         return VStack(alignment: .leading, spacing: 6) {
             Text(stats.summary()).font(.game(.footnote, weight: .bold)).foregroundStyle(Theme.ink)
             HStack(spacing: 4) {
-                Text("Specialties:").font(.game(.caption2, weight: .bold)).foregroundStyle(Theme.inkSoft)
-                ForEach(manager.specialtyTags, id: \.self) { tag in
-                    Pill(text: tag, tint: Theme.leaf.opacity(0.85))
+                Text("Manages:").font(.game(.caption2, weight: .bold)).foregroundStyle(Theme.inkSoft)
+                if manager.managesEverything {
+                    Pill(text: "every business", tint: Theme.bone)
+                } else {
+                    ForEach(manager.manages, id: \.self) { tag in
+                        Pill(text: tag, tint: Theme.leaf.opacity(0.85))
+                    }
                 }
             }
+            Text(manager.managesEverything ? "Boosts all \(count) businesses in every territory."
+                                           : "Boosts \(count) businesses across all territories.")
+                .font(.game(.caption2)).foregroundStyle(Theme.inkSoft)
         }
     }
 
-    private func assignmentRow(_ ms: ManagerState) -> some View {
+    @ViewBuilder private func recruitRow() -> some View {
         let s = store.state
-        let current = ms.assignment.flatMap { store.sim.businessConfig($0) }
-        return HStack {
-            Image(systemName: current == nil ? "moon.zzz.fill" : "briefcase.fill").foregroundStyle(Theme.inkSoft)
-            Text(current.map { "Running \($0.name)" } ?? "On the bench")
-                .font(.game(.footnote, weight: .semibold)).foregroundStyle(Theme.ink)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            Spacer()
-            Menu {
-                ForEach(store.config.territories.filter { s.territories[$0.id]?.unlocked == true }) { t in
-                    Section(t.name) {
-                        ForEach(t.businesses.filter { store.sim.level(BusinessRef(territoryID: t.id, businessID: $0.id), s) > 0 }) { b in
-                            let ref = BusinessRef(territoryID: t.id, businessID: b.id)
-                            Button {
-                                store.assign(manager.id, to: ref)
-                            } label: {
-                                let star = store.sim.isSpecialist(manager, for: b) ? " ★" : ""
-                                Text(b.name + star)
-                            }
-                        }
-                    }
+        switch manager.kind {
+        case .exclusive:
+            let item = manager.storeItemID.flatMap { store.config.storeItem($0) }
+            HStack {
+                if !store.purchases.isLive { Pill(text: store.purchases.label, tint: .red) }
+                Text("Store exclusive").font(.game(.footnote)).foregroundStyle(Theme.inkSoft)
+                Spacer()
+                Button(item?.displayPrice ?? "Buy") { store.recruit(manager.id) }
+                    .buttonStyle(ChunkyButtonStyle(tint: Theme.bone, enabled: item != nil))
+                    .fixedSize()
+            }
+        case .premium:
+            let cost = manager.recruitCostGoldenBones
+            HStack {
+                Text("Wants to join your pack.").font(.game(.footnote)).foregroundStyle(Theme.inkSoft)
+                Spacer()
+                Button { store.recruit(manager.id) } label: {
+                    HStack(spacing: 4) { GoldenBoneIcon(size: 16); Text(BigNumber.format(cost)).monospacedDigit() }
                 }
-                if ms.assignment != nil {
-                    Button("Send to the bench", role: .destructive) { store.assign(manager.id, to: nil) }
+                .buttonStyle(ChunkyButtonStyle(tint: Theme.bone, enabled: s.goldenBones >= cost))
+                .fixedSize()
+            }
+        default:
+            HStack {
+                Text("Wants to join your pack.").font(.game(.footnote)).foregroundStyle(Theme.inkSoft)
+                Spacer()
+                PriceButton(title: "Recruit", cost: manager.recruitCostCoins,
+                            affordable: store.coins >= manager.recruitCostCoins && s.goldenBones >= manager.recruitCostGoldenBones,
+                            tint: store.tint(for: manager.id)) {
+                    store.recruit(manager.id)
                 }
-            } label: {
-                Text(current == nil ? "Assign" : "Move")
-                    .font(.game(.subheadline, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 14).frame(minHeight: 36)
-                    .background(Capsule().fill(Theme.diesel))
+                .fixedSize()
             }
         }
     }
@@ -147,8 +173,6 @@ struct DogCard: View {
         let status: String
         if active {
             status = "Active · \(NumberFormatting.duration(ms.abilityActiveUntil!.timeIntervalSince(now)))"
-        } else if ms.assignment == nil {
-            status = "Assign to use"
         } else if ready {
             status = "Ready!"
         } else {
@@ -191,7 +215,7 @@ struct DogCard: View {
                 Pill(text: "Max", tint: Theme.bone)
             } else {
                 PriceButton(title: "Train", cost: cost, affordable: store.coins >= cost,
-                            tint: Theme.color(for: DogID(rawValue: manager.id))) {
+                            tint: store.tint(for: manager.id)) {
                     store.levelUp(manager.id)
                 }
                 .fixedSize()

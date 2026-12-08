@@ -53,38 +53,90 @@ final class SimulationTests: XCTestCase {
     let t0 = Date(timeIntervalSince1970: 1_800_000_000)
     let stand = BusinessRef(territoryID: "backyard", businessID: "tennisBall")
     let dig = BusinessRef(territoryID: "backyard", businessID: "digSpot")
+    let toyBin = BusinessRef(territoryID: "backyard", businessID: "toyBin")
 
     override func setUpWithError() throws {
         sim = IdleSimulation(config: try Fixture.config())
     }
 
-    func testNewGameStartsWithStarterBusinessAndDiesel() {
+    /// Rich player who owns the first three Backyard businesses (reveals Diesel and Yeti).
+    func richGame() -> GameState {
+        var s = sim.newGame(now: t0)
+        sim.credit(1e9, to: "backyard", &s)
+        sim.buy(dig, amount: .count(1), &s, now: t0)
+        sim.buy(toyBin, amount: .count(1), &s, now: t0)
+        return s
+    }
+
+    func testNewGameStartsWithStandAndOnlyTheStarterDog() {
         let s = sim.newGame(now: t0)
         XCTAssertEqual(sim.level(stand, s), 1)
-        XCTAssertEqual(s.managers["diesel"]?.recruited, true)
-        XCTAssertEqual(s.managers["yeti"]?.recruited, false)
+        XCTAssertEqual(s.managers["og"]?.recruited, true)
+        XCTAssertEqual(s.managers["diesel"]?.recruited, false)
+        XCTAssertNil(s.starterDog, "the player picks and names their dog first")
         XCTAssertEqual(s.territories["mapleStreet"]?.unlocked, false)
     }
 
-    func testManualCyclePaysOnceThenStops() {
+    func testOwnedBusinessesRunOnTheirOwn() {
         var s = sim.newGame(now: t0)
-        XCTAssertTrue(sim.tap(stand, &s))
-        XCTAssertFalse(sim.tap(stand, &s), "can't double-start a running cycle")
-        let events = sim.advance(&s, by: 5, now: t0)
-        XCTAssertEqual(events.count, 1)
-        XCTAssertEqual(sim.coins("backyard", s), 1, accuracy: 1e-9)
-        sim.advance(&s, by: 5, now: t0)
-        XCTAssertEqual(sim.coins("backyard", s), 1, accuracy: 1e-9, "idle manual business earns nothing")
+        let perCycle = sim.revenuePerCycle(stand, s, now: t0)
+        let cycle = sim.cycleSeconds(stand, s, now: t0)
+        sim.advance(&s, by: cycle * 10, now: t0)
+        XCTAssertEqual(sim.coins("backyard", s), perCycle * 10, accuracy: 1e-6)
+        XCTAssertEqual(sim.coins("backyard", s), 0.55 * 1.1 * 10, accuracy: 1e-6, "0.55 per cycle, +10% from the starter dog")
     }
 
-    func testAssigningManagerAutomatesAndAppliesSpecialtyBonus() {
+    func testDogsBoostEveryBusinessTheyManage() {
+        var s = richGame()
+        XCTAssertEqual(sim.profitMultiplier(toyBin, s, now: t0), 1.1, accuracy: 1e-9, "starter dog manages everything")
+        XCTAssertEqual(sim.recruit("diesel", &s), .ok)
+        // Diesel manages play (stand) and digging (dig spot), not inventory (toy bin).
+        XCTAssertEqual(sim.profitMultiplier(stand, s, now: t0), 1.6, accuracy: 1e-9)
+        XCTAssertEqual(sim.profitMultiplier(dig, s, now: t0), 1.6, accuracy: 1e-9)
+        XCTAssertEqual(sim.profitMultiplier(toyBin, s, now: t0), 1.1, accuracy: 1e-9)
+        XCTAssertTrue(sim.managedBusinesses(sim.config.manager("diesel")!).contains(stand))
+        XCTAssertEqual(sim.levelUp("diesel", &s), .ok)
+        XCTAssertEqual(sim.profitMultiplier(stand, s, now: t0), 1.8, accuracy: 1e-9, "+20% per level")
+    }
+
+    func testStoryDogsAreRevealedByProgress() {
         var s = sim.newGame(now: t0)
-        XCTAssertEqual(sim.assign("diesel", to: stand, &s), .ok)
-        XCTAssertTrue(sim.isAutomated(stand, s))
-        // Diesel: +50% profit, doubled for the "play" specialty -> x2.
-        XCTAssertEqual(sim.profitMultiplier(stand, s, now: t0), 2, accuracy: 1e-9)
-        sim.advance(&s, by: 10, now: t0)
-        XCTAssertEqual(sim.coins("backyard", s), 20, accuracy: 1e-6)
+        sim.credit(1e9, to: "backyard", &s)
+        XCTAssertEqual(sim.recruit("diesel", &s), .locked)
+        sim.buy(dig, amount: .count(1), &s, now: t0)
+        XCTAssertEqual(sim.recruit("diesel", &s), .ok)
+        XCTAssertEqual(sim.recruit("yeti", &s), .locked, "Yeti needs three Backyard businesses")
+    }
+
+    func testPremiumDogsCostGoldenBones() {
+        var s = sim.newGame(now: t0)
+        s.goldenBones = 100
+        XCTAssertEqual(sim.recruit("mochi", &s), .notEnough)
+        s.goldenBones = 200
+        XCTAssertEqual(sim.recruit("mochi", &s), .ok)
+        XCTAssertEqual(s.goldenBones, 20, accuracy: 1e-9)
+    }
+
+    func testExclusiveDogsOnlyComeFromTheStore() {
+        var s = sim.newGame(now: t0)
+        s.goldenBones = 1e6
+        XCTAssertNotEqual(sim.recruit("waffles", &s), .ok)
+        XCTAssertEqual(sim.completePurchase("dogWaffles", &s, now: t0), .ok)
+        XCTAssertEqual(s.managers["waffles"]?.recruited, true)
+        XCTAssertEqual(sim.completePurchase("pugPack", &s, now: t0), .ok)
+        XCTAssertEqual(s.managers["pickles"]?.recruited, true, "packs can include a dog")
+    }
+
+    func testChoosingAndNamingTheStarterDog() {
+        var s = sim.newGame(now: t0)
+        XCTAssertEqual(sim.chooseStarter(breed: "husky", name: "  Sir Barksalot the Third  ", &s), .ok)
+        XCTAssertEqual(s.starterDog?.name, "Sir Barksalot th")
+        XCTAssertEqual(sim.displayName(sim.config.starterManager, s), "Sir Barksalot th")
+        XCTAssertEqual(sim.breedName(sim.config.starterManager, s), "Husky")
+        XCTAssertEqual(sim.portrait(sim.config.starterManager, s), sim.config.breed("husky")!.portrait)
+        XCTAssertEqual(sim.chooseStarter(breed: "beagle", name: "   ", &s), .ok)
+        XCTAssertEqual(s.starterDog?.name, "Copper", "blank name falls back to the breed's suggestion")
+        XCTAssertNotEqual(sim.chooseStarter(breed: "dragon", name: "Rex", &s), .ok)
     }
 
     func testBuyingDeductsExactCostAndMilestoneDoublesProfit() {
@@ -113,9 +165,8 @@ final class SimulationTests: XCTestCase {
         XCTAssertEqual(sim.buy(ade, amount: .count(1), &s, now: t0), 0)
     }
 
-    func testTickSizeDoesNotChangeAutomatedEarnings() {
+    func testTickSizeDoesNotChangeEarnings() {
         var a = sim.newGame(now: t0)
-        a.territories["backyard"]!.businesses["tennisBall"]!.crewHired = true
         var b = a
         for _ in 0..<1000 { sim.advance(&a, by: 0.1, now: t0) }
         sim.advance(&b, by: 100, now: t0)
@@ -124,13 +175,13 @@ final class SimulationTests: XCTestCase {
 
     func testOfflineIsCappedAndPaidOnce() {
         var s = sim.newGame(now: t0)
-        s.territories["backyard"]!.businesses["tennisBall"]!.crewHired = true
         s.lastActiveAt = t0
+        let rate = sim.territoryIncomePerSecond("backyard", s, now: t0)
         let later = t0.addingTimeInterval(100 * 3600)
         let report = sim.resume(&s, now: later)
         XCTAssertNotNil(report)
         XCTAssertEqual(report!.creditedSeconds, sim.offlineCapSeconds(s), accuracy: 1e-6)
-        let expected = sim.offlineCapSeconds(s) * 1 * sim.config.offline.baseEfficiency
+        let expected = sim.offlineCapSeconds(s) * rate * sim.config.offline.baseEfficiency
         XCTAssertEqual(report!.total, expected, accuracy: expected * 1e-9)
 
         // Relaunching at the same moment adds nothing.
@@ -145,7 +196,6 @@ final class SimulationTests: XCTestCase {
 
     func testUnclaimedOfflineMergesInsteadOfDuplicating() {
         var s = sim.newGame(now: t0)
-        s.territories["backyard"]!.businesses["tennisBall"]!.crewHired = true
         s.lastActiveAt = t0
         let r1 = sim.resume(&s, now: t0.addingTimeInterval(600))!.total
         // App killed before claiming; relaunch 10 minutes later.
@@ -155,7 +205,6 @@ final class SimulationTests: XCTestCase {
 
     func testClockRollbackPaysNothing() {
         var s = sim.newGame(now: t0)
-        s.territories["backyard"]!.businesses["tennisBall"]!.crewHired = true
         s.lastActiveAt = t0
         XCTAssertNil(sim.resume(&s, now: t0.addingTimeInterval(-3600)))
         XCTAssertEqual(sim.coins("backyard", s), 0)
@@ -164,12 +213,12 @@ final class SimulationTests: XCTestCase {
 
     func testOfflineBoostOnlyCountsWhileActive() {
         var s = sim.newGame(now: t0)
-        s.territories["backyard"]!.businesses["tennisBall"]!.crewHired = true
         s.lastActiveAt = t0
+        let rate = sim.territoryIncomePerSecond("backyard", s, now: t0)
         sim.applyBoost("treatFrenzy", seconds: 600, &s, now: t0)  // x2 for the first 10 minutes
         let report = sim.resume(&s, now: t0.addingTimeInterval(1200))!
         let eff = sim.config.offline.baseEfficiency
-        XCTAssertEqual(report.total, (600 * 2 + 600) * eff, accuracy: 1e-6)
+        XCTAssertEqual(report.total, (600 * 2 + 600) * rate * eff, accuracy: 1e-6)
     }
 
     func testBoostsStackToMaximum() {
@@ -180,13 +229,12 @@ final class SimulationTests: XCTestCase {
     }
 
     func testPrestigeResetsRunButKeepsPermanentProgress() {
-        var s = sim.newGame(now: t0)
-        XCTAssertFalse(sim.canPrestige(s))
-        XCTAssertEqual(sim.recruit("yeti", &s), .locked, "Yeti appears once two Backyard businesses are owned")
-        sim.credit(1e9, to: "backyard", &s)
-        XCTAssertEqual(sim.buy(dig, amount: .count(1), &s, now: t0), 1)
+        var s = richGame()
+        XCTAssertFalse(sim.canPrestige(sim.newGame(now: t0)))
+        XCTAssertEqual(sim.recruit("diesel", &s), .ok)
         XCTAssertEqual(sim.recruit("yeti", &s), .ok)
-        sim.assign("diesel", to: stand, &s)
+        XCTAssertEqual(sim.levelUp("diesel", &s), .ok)
+        sim.chooseStarter(breed: "corgi", name: "Pip", &s)
         s.goldenBones = 77
         s.territories["mapleStreet"]!.unlocked = true
         XCTAssertTrue(sim.canPrestige(s))
@@ -196,9 +244,11 @@ final class SimulationTests: XCTestCase {
         XCTAssertEqual(s.pedigree, claimable)
         XCTAssertEqual(sim.coins("backyard", s), 0)
         XCTAssertEqual(sim.level(stand, s), 1)
+        XCTAssertEqual(sim.level(dig, s), 0)
         XCTAssertEqual(s.goldenBones, 77)
         XCTAssertEqual(s.managers["yeti"]?.recruited, true)
-        XCTAssertEqual(s.managers["diesel"]?.assignment, stand, "assignments survive")
+        XCTAssertEqual(s.managers["diesel"]?.level, 2, "dog levels survive")
+        XCTAssertEqual(s.starterDog?.name, "Pip")
         XCTAssertEqual(s.territories["mapleStreet"]?.unlocked, true)
         XCTAssertEqual(sim.prestigeMultiplier(s), 1 + claimable * 0.02, accuracy: 1e-9)
         XCTAssertFalse(sim.canPrestige(s), "nothing new to claim straight after")
@@ -213,23 +263,27 @@ final class SimulationTests: XCTestCase {
         XCTAssertEqual(s.activeTerritoryID, "mapleStreet")
     }
 
-    func testAbilityRunsAndCoolsDown() {
-        var s = sim.newGame(now: t0)
-        XCTAssertNotEqual(sim.activateAbility("diesel", &s, now: t0), .ok, "needs an assignment")
-        sim.assign("diesel", to: stand, &s)
-        let before = sim.speedMultiplier(stand, s, now: t0)
+    func testAbilityBoostsManagedBusinessesAndCoolsDown() {
+        var s = richGame()
+        XCTAssertNotEqual(sim.activateAbility("diesel", &s, now: t0), .ok, "must be recruited")
+        sim.recruit("diesel", &s)
+        let standBefore = sim.speedMultiplier(stand, s, now: t0)
+        let binBefore = sim.speedMultiplier(toyBin, s, now: t0)
         XCTAssertEqual(sim.activateAbility("diesel", &s, now: t0), .ok)
-        XCTAssertEqual(sim.speedMultiplier(stand, s, now: t0.addingTimeInterval(1)), before * 5, accuracy: 1e-9)
-        XCTAssertEqual(sim.speedMultiplier(stand, s, now: t0.addingTimeInterval(31)), before, accuracy: 1e-9)
+        let during = t0.addingTimeInterval(1)
+        XCTAssertEqual(sim.speedMultiplier(stand, s, now: during), standBefore * 5, accuracy: 1e-9)
+        XCTAssertEqual(sim.speedMultiplier(toyBin, s, now: during), binBefore, accuracy: 1e-9, "not one of Diesel's")
+        XCTAssertEqual(sim.speedMultiplier(stand, s, now: t0.addingTimeInterval(31)), standBefore, accuracy: 1e-9)
         XCTAssertNotEqual(sim.activateAbility("diesel", &s, now: t0.addingTimeInterval(60)), .ok)
     }
 
     func testTutorialAdvancesThroughFirstSession() {
         var s = sim.newGame(now: t0)
-        XCTAssertEqual(sim.currentTutorialStep(s)?.id, "tap")
-        sim.tap(stand, &s)
-        sim.advanceTutorial(&s)
         XCTAssertEqual(sim.currentTutorialStep(s)?.id, "upgrade")
+        s.territories["backyard"]!.coins = 1_000
+        sim.buy(stand, amount: .count(4), &s, now: t0)
+        sim.advanceTutorial(&s)
+        XCTAssertEqual(sim.currentTutorialStep(s)?.id, "second")
     }
 
     func testStoreOneTimeItemsAndGoldenBoneCosts() {
@@ -246,10 +300,15 @@ final class SimulationTests: XCTestCase {
         s.territories["backyard"]!.coins = .nan
         s.territories["downtown"] = nil
         s.managers["astro"] = nil
+        s.managers["og"] = nil
+        s.starterDog = StarterDog(breedID: "removedBreed", name: "Rex")
         sim.normalize(&s)
         XCTAssertEqual(sim.coins("backyard", s), 0)
         XCTAssertNotNil(s.territories["downtown"])
         XCTAssertNotNil(s.managers["astro"])
+        XCTAssertEqual(s.managers["og"]?.recruited, true)
+        XCTAssertEqual(s.starterDog?.name, "Rex", "name kept even if the breed is gone")
+        XCTAssertNotNil(sim.config.breed(s.starterDog!.breedID))
     }
 }
 
@@ -281,6 +340,24 @@ final class SaveStoreTests: XCTestCase {
         XCTAssertThrowsError(try store.save(fresh))
         store.deleteAll()
         XCTAssertNoThrow(try store.save(fresh), "explicit reset clears the guard")
+    }
+
+    func testVersion1SaveMigratesAndRestartsTheGuide() throws {
+        let sim = IdleSimulation(config: try Fixture.config())
+        let store = FileSaveStore(directory: tempDir())
+        var s = sim.newGame(now: Date())
+        s.goldenBones = 31
+        s.tutorialStep = 5
+        s.saveGeneration = 4
+        let stateJSON = try JSONSerialization.jsonObject(with: FileSaveStore.encoder.encode(s))
+        let v1: [String: Any] = ["schemaVersion": 1, "gameVersion": "0.1",
+                                 "savedAt": Date().timeIntervalSince1970, "state": stateJSON]
+        try FileManager.default.createDirectory(at: store.directory, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: v1).write(to: store.saveURL)
+        let loaded = store.load()
+        XCTAssertEqual(loaded.outcome, .migrated(from: 1))
+        XCTAssertEqual(loaded.state?.goldenBones, 31)
+        XCTAssertEqual(loaded.state?.tutorialStep, 0)
     }
 
     func testCorruptSaveRecoversFromBackup() throws {
