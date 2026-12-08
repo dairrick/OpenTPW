@@ -1,0 +1,92 @@
+{
+  "identifier": "8C3F4F1E",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "1921060021",
+      "localizations": [
+        {
+          "description": "100 Golden Bones, permanent 2x profit, and 4 hours of G",
+          "displayName": "Starter Pack",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.example.gbeidle.starterpack",
+      "referenceName": "Starter Pack",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "6.99",
+      "familyShareable": false,
+      "internalID": "1530710268",
+      "localizations": [
+        {
+          "description": "Every ad-reward boost is claimed instantly with no vide",
+          "displayName": "No Ads Forever",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.example.gbeidle.noads",
+      "referenceName": "No Ads Forever",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "9924823428",
+      "localizations": [
+        {
+          "description": "60 Golden Bones.",
+          "displayName": "Pouch of Golden Bones",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.example.gbeidle.gb60",
+      "referenceName": "Pouch of Golden Bones",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "2242772728",
+      "localizations": [
+        {
+          "description": "350 Golden Bones.",
+          "displayName": "Crate of Golden Bones",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.example.gbeidle.gb350",
+      "referenceName": "Crate of Golden Bones",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "39.99",
+      "familyShareable": false,
+      "internalID": "5549123171",
+      "localizations": [
+        {
+          "description": "1,600 Golden Bones.",
+          "displayName": "Vault of Golden Bones",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.example.gbeidle.gb1600",
+      "referenceName": "Vault of Golden Bones",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
