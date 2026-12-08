@@ -275,16 +275,18 @@ public struct BodyRig: Hashable {
         self.legLength = legLength
         legWidth = a.legWidth
         anchors = [
-            "head": RigPoint(x: hx, y: head.y + headSize * 0.12),
+            // Matches the drawn face: skull top at -0.26, eyes at +0.02, mouth at +0.28 of head size.
+            "head": RigPoint(x: hx, y: hy - headSize * 0.26),
             "eyes": RigPoint(x: hx, y: hy + headSize * 0.02),
-            "neck": RigPoint(x: body.maxX - bodyW * 0.12, y: bodyY + bodyH * 0.08),
+            // Just under the chin, so collars are never hidden behind big heads.
+            "neck": RigPoint(x: body.maxX - bodyW * 0.12, y: max(bodyY + bodyH * 0.08, hy + headSize * 0.36)),
             "torso": RigPoint(x: body.midX, y: body.midY),
             "back": RigPoint(x: body.midX, y: bodyY),
             "frontLegs": RigPoint(x: body.maxX - a.legWidth * 1.3, y: body.maxY - bodyH * 0.15),
             "rearLegs": RigPoint(x: bodyX + a.legWidth * 1.3, y: body.maxY - bodyH * 0.15),
             "paws": RigPoint(x: body.midX, y: Self.groundY),
             "tail": RigPoint(x: bodyX + bodyW * 0.03, y: bodyY + bodyH * 0.22),
-            "mouth": RigPoint(x: hx + headSize * 0.05, y: hy + headSize * 0.30),
+            "mouth": RigPoint(x: hx, y: hy + headSize * 0.28),
         ]
     }
 }

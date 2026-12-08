@@ -23,6 +23,11 @@ struct DebugPanel: View {
                 Button("Make Bury the Bones available") { store.debugMakePrestigeEligible() }
                 Button("Reset ability cooldowns") { store.debugResetAbilityCooldowns() }
             }
+            Section("Kennel") {
+                Button("Own every wardrobe item") { store.debugUnlockWardrobe() }
+                Button("+1 hour career XP for every dog") { store.debugCareerXP(hours: 1) }
+                Button("+8 hours career XP for every dog") { store.debugCareerXP(hours: 8) }
+            }
             Section("Time") {
                 Button("Simulate 1 hour offline") { store.debugSimulateOffline(hours: 1) }
                 Button("Simulate 8 hours offline") { store.debugSimulateOffline(hours: 8) }

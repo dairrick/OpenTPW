@@ -7,7 +7,7 @@ enum GameTab: String, CaseIterable {
     var title: String {
         switch self {
         case .empire: return "Empire"
-        case .dogs: return "Dogs"
+        case .dogs: return "Kennel"
         case .map: return "Map"
         case .treasure: return "Treasure"
         case .store: return "Store"

@@ -33,6 +33,11 @@ enum ConditionText {
         case .managersRecruited: return "Have \(n) dogs in your pack"
         case .prestigeCount: return "\(config.currency.prestigeAction) \(n) time(s)"
         case .territoryUnlocked: return "Open \(territoryName)"
+        case .dogsOwned: return "Have \(n) dogs in your kennel"
+        case .breedsCollected: return "Discover \(n) breeds"
+        case .careerLevel: return "Promote a dog \(n) time(s)"
+        case .itemsOwned: return "Own \(n) wardrobe items"
+        case .collectionsCompleted: return "Complete \(n) wardrobe collection(s)"
         }
     }
 }

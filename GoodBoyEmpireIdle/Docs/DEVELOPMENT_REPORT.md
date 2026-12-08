@@ -1,4 +1,18 @@
-# Good Boy Empire: Tycoon — development report (v0.2)
+# Good Boy Empire: Tycoon — development report (v0.3)
+
+## v0.3: character collection & customization (Dec 2026)
+
+The full design record (assessment, critique of the spec, architecture, data
+model, breed database, asset compatibility matrix, asset production guide,
+phases, risks, decisions) is **`Docs/CHARACTER_SYSTEM.md`**. In short:
+
+- **Kennel:** dogs are now individuals saved in `GameState.kennel`. You can own several dogs of one breed, each with its own look. Named dogs keep their manager boosts. Adoption is free; spaces open with progress.
+- **Content:** a new `Config/characters.json` holds 12 body archetypes, 9 coat types, 22 colors (3 unlockable fantasy colors), 15 markings, 20 breeds with registry fields and varieties (**registry facts unverified**), 37 wardrobe items in 8 slots, and 14 collections (9 released).
+- **Wardrobe:** items are owned once and shared by every dog. They can be free, unlocked by progress, bought with Golden Bones, collection rewards or seasonal claims. Each dog has 3 saved outfits and fit rules per body archetype.
+- **Careers:** one dog per business, XP for time worked, 7 rungs with manual promotion, skills by business tag, and work history. Careers survive Bury the Bones. Breed has no effect on gameplay.
+- **Art:** a layered full-body **vector placeholder** drawn in code from `BodyRig` anchors. Final layered raster art is specified but not produced.
+- **Save:** schema 3, with a v2→v3 migration.
+- **Verification:** the engine was compiled and 50 tests passed on Linux (Swift 6.0.3). The app was not compiled.
 
 ## v0.2 changes (after the first Mac playtest, Dec 8, 2026)
 
@@ -119,7 +133,7 @@ kept in the original for comparison and are good candidates for later (see §8).
 
 ## 6. Known limitations and open issues
 
-1. **v0.2 not yet compiled.** v0.1 built on macOS (Dec 8, 2026; engine 24 of 25 tests passed, the failure was a test bug since fixed) and ran in the Simulator. The v0.2 rework hasn't been compiled; the riskiest new code is the code-drawn dog art and the Dogs tab.
+1. **v0.2/v0.3 app not yet compiled.** v0.1 built on macOS (Dec 8, 2026) and ran in the Simulator. The v0.2 and v0.3 engine compiles and passes 50 tests on Linux (Swift 6.0.3); the SwiftUI app changes haven't been compiled. The riskiest new code is the Canvas drawing in `DogFigure.swift` and the new Kennel screens.
 2. The Xcode project uses the Xcode 16 synchronized-folder format (objectVersion 77); older Xcode versions can't open it.
 3. Engine tests aren't wired into the app scheme's ⌘U; run them from the package (README §2).
 4. Business art is placeholder SF Symbols. Only Diesel and Yeti have real art; every other dog (including the player's) is a code-drawn placeholder face.
@@ -128,6 +142,9 @@ kept in the original for comparison and are good candidates for later (see §8).
 7. No sound, no cloud save, no analytics, no notifications ("your dogs filled the offline cap").
 8. StoreKit product ids are placeholders (`com.example.gbeidle.*`).
 9. Paid dogs give real gameplay bonuses (pay-to-progress). Their bonuses are in the same range as the story dogs, but this needs a fairness review before release.
+10. Registry facts for all 20 breeds are unverified (written from general knowledge; sources listed per breed; shown as "Not yet verified" in the Breed Book).
+11. Careers make an efficient player about 9% faster through the first hour; tune `careerLadder` if needed.
+12. Runway (show-off) and Vault (premium cosmetics) are designed but not built; the one premium item is marked "Planned" and cannot be obtained.
 
 ## 7. Comparison with the original v0.1
 
@@ -149,11 +166,12 @@ backyard as the home screen and identity, with the Tycoon economy underneath.
 
 ## 8. Recommended next steps
 
-1. Build on a Mac: fix any compile errors, run the 25 engine tests, play the 2-minute test (README §4) on a device.
+1. Build on a Mac: fix any compile errors, run the 50 engine tests, play the 2-minute test (README §4) on a device.
 2. Run a short playtest with 3–5 people. Record when they first automate and when (if) they bury; retune `economy.json` with the simulator.
 3. Commission business tile art (19 icons) and Astro/Mildred art through the character pipeline; add Diesel/Yeti `work`, `celebrate`, `dig` poses.
 4. Bring back the original's charm: the backyard scene as the Backyard territory header, treasures/shiny spots as an active-play bonus, yard improvements as territory-wide upgrades.
 5. Add sound and haptic patterns for payouts and milestones.
 6. Cloud save (CloudKit or iCloud key-value store) using the existing `SaveStore` seam and save metadata; this directly addresses the reference game's biggest complaint.
 7. Choose an ad network and implement `RewardedAdProvider`; create App Store Connect products matching `economy.json`.
-8. Later: events with reward tracks, a "dog collection" with more breeds and rarities, local notifications when the offline cap is full.
+8. Later: events with reward tracks, local notifications when the offline cap is full.
+9. Character system Phases 3–4 (`Docs/CHARACTER_SYSTEM.md` §8): verify breed data in batches, more breeds, layered raster art, Runway, Vault if approved.

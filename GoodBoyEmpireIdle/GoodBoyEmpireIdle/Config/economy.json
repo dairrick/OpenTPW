@@ -969,7 +969,7 @@
     {
       "id": "diesel",
       "speaker": "diesel",
-      "text": "Hey! I'm Diesel. Tennis balls, digging, snacks: I'm the expert. Recruit me on the Dogs tab and I'll boost every business I manage.",
+      "text": "Hey! I'm Diesel. Tennis balls, digging, snacks: I'm the expert. Recruit me on the Kennel tab and I'll boost every business I manage.",
       "focusTab": "dogs",
       "completion": { "kind": "managersRecruited", "value": 2 }
     },
@@ -983,14 +983,14 @@
     {
       "id": "yeti",
       "speaker": "yeti",
-      "text": "I've reviewed your operation. Inventory, security, real estate: those are mine. Recruit me on the Dogs tab.",
+      "text": "I've reviewed your operation. Inventory, security, real estate: those are mine. Recruit me on the Kennel tab.",
       "focusTab": "dogs",
       "completion": { "kind": "managersRecruited", "value": 3 }
     },
     {
       "id": "done",
       "speaker": "og",
-      "text": "That's the empire life! Every dog boosts the businesses they manage. Train them on the Dogs tab, and check the Map when the Backyard gets crowded.",
+      "text": "That's the empire life! Every dog boosts the businesses they manage. Train them and give them jobs on the Kennel tab, and check the Map when the Backyard gets crowded.",
       "completion": { "kind": "never", "value": 0 }
     }
   ],

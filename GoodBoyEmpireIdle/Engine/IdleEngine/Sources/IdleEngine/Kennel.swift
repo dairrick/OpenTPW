@@ -19,6 +19,7 @@ public struct WardrobeNews: Equatable {
     public var items: [WardrobeItem] = []
     public var collections: [WardrobeCollection] = []
     public var isEmpty: Bool { items.isEmpty && collections.isEmpty }
+    public init() {}
 }
 
 // Character rules: adoption, looks, wardrobe, outfits and careers.

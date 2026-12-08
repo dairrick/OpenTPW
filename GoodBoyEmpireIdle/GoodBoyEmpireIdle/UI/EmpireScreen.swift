@@ -394,6 +394,7 @@ struct BusinessDogsSheet: View {
                 VStack(spacing: 12) {
                     SectionTitle(title: b.name,
                                  subtitle: "Runs on its own. Every dog who manages it adds their bonus: \(total.summary(includeOffline: false)).")
+                    if store.kennelEnabled { BusinessEmployeeSection(ref: ref) }
                     ForEach(pack) { m in
                         let lvl = s.managers[m.id]?.level ?? 1
                         HStack(spacing: 12) {
@@ -422,7 +423,7 @@ struct BusinessDogsSheet: View {
                             }
                             .gameCard(padding: 10)
                         }
-                        Button("See them on the Dogs tab") { tab = .dogs; dismiss() }
+                        Button("See them on the Kennel tab") { tab = .dogs; dismiss() }
                             .buttonStyle(ChunkyButtonStyle(tint: Theme.diesel, enabled: true))
                     }
                 }

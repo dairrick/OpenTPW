@@ -28,6 +28,8 @@ struct Toast: Identifiable, Equatable {
 @MainActor
 final class GameStore: ObservableObject {
     let config: EconomyConfig
+    /// Breeds, looks, wardrobe and careers (characters.json).
+    let catalog: CharacterCatalog
     let sim: IdleSimulation
     let ads: RewardedAdProvider
     let purchases: PurchaseProvider
@@ -68,7 +70,20 @@ final class GameStore: ObservableObject {
         } catch {
             fatalError("economy.json failed to load: \(error)")
         }
-        sim = IdleSimulation(config: config)
+        var catalogProblem: String?
+        if let url = Bundle.main.url(forResource: "characters", withExtension: "json"),
+           let data = try? Data(contentsOf: url) {
+            do {
+                catalog = try CharacterCatalog.load(from: data, economy: config)
+            } catch {
+                catalog = .empty
+                catalogProblem = "characters.json failed to load, so the kennel is off: \(error)"
+            }
+        } else {
+            catalog = .empty
+            catalogProblem = "characters.json is missing, so the kennel is off."
+        }
+        sim = IdleSimulation(config: config, catalog: catalog)
         self.ads = ads
         self.purchases = purchases
         let store = saveStore ?? FileSaveStore(directory: Self.saveDirectory, gameVersion: Self.gameVersion)
@@ -83,6 +98,7 @@ final class GameStore: ObservableObject {
         case .startedFreshAfterCorruption: notice = "Your save couldn't be read, so a new empire was started. The damaged file was kept."
         default: break
         }
+        if let catalogProblem { notice = catalogProblem }
     }
 
     static var saveDirectory: URL {
@@ -176,10 +192,12 @@ final class GameStore: ObservableObject {
         let events = sim.advance(&s, by: realDT * timeScale, now: now)
         s.lastActiveAt = now
         var fresh: [AchievementConfig] = []
+        var wardrobeNews = WardrobeNews()
         if now.timeIntervalSince(lastSlowTick) >= 1 {
             lastSlowTick = now
             fresh = sim.updateAchievements(&s)
             sim.advanceTutorial(&s)
+            wardrobeNews = sim.refreshWardrobe(&s, now: now)
         }
         state = s
         for e in events { pendingPops[e.ref.businessID, default: 0] += e.amount }
@@ -187,6 +205,15 @@ final class GameStore: ObservableObject {
         for a in fresh {
             showToast(icon: "trophy.fill", title: "Achievement: \(a.name)", detail: "+\(BigNumber.format(a.rewardGoldenBones)) \(config.currency.premium) to claim")
             react(.milestone)
+        }
+        for c in wardrobeNews.collections {
+            showToast(icon: "rosette", title: "Collection complete: \(c.name)",
+                      detail: c.rewardTitle.map { "New title: \($0)" } ?? "Nice look!")
+            HapticsService.celebrate()
+        }
+        if wardrobeNews.collections.isEmpty, let item = wardrobeNews.items.first {
+            showToast(icon: "tshirt.fill", title: "New in the wardrobe",
+                      detail: wardrobeNews.items.count == 1 ? item.name : "\(item.name) and \(wardrobeNews.items.count - 1) more")
         }
         if now.timeIntervalSince(lastSave) >= Self.autosaveSeconds { save() }
     }
@@ -290,6 +317,120 @@ final class GameStore: ObservableObject {
             HapticsService.celebrate()
             barkFor(DogID(rawValue: id), pose: .excited, text: m.ability.name)
         } else { HapticsService.denied() }
+    }
+
+    // MARK: - Kennel (individual dogs, wardrobe, careers)
+
+    var kennelEnabled: Bool { !catalog.breeds.isEmpty }
+
+    func dog(_ id: String) -> DogCharacter? { state.kennel.dog(id) }
+
+    func look(_ dog: DogCharacter) -> ResolvedLook? { catalog.resolve(dog.appearance) }
+
+    func worn(_ dog: DogCharacter) -> [WornItem] { catalog.worn(dog.equipped) }
+
+    /// "Manager at Dig Spot Excavation" / "Off duty".
+    func jobLine(_ d: DogCharacter) -> String {
+        let title = catalog.rung(d.careerRung).title
+        guard let job = d.job, let b = sim.businessConfig(job) else { return "\(title) · Off duty" }
+        return "\(title) at \(b.name)"
+    }
+
+    /// Kennel order: your first dog, favorites, then by arrival.
+    var kennelDogs: [DogCharacter] {
+        let starter = starterID
+        return state.kennel.dogs.enumerated().sorted { a, b in
+            func rank(_ d: DogCharacter) -> Int { d.templateID == starter ? 0 : (d.favorite ? 1 : 2) }
+            return (rank(a.element), a.offset) < (rank(b.element), b.offset)
+        }.map(\.element)
+    }
+
+    @discardableResult
+    func adopt(_ look: DogAppearance, name: String, personalityID: String) -> Bool {
+        var result = ActionResult.locked
+        mutate(save: true) { result = sim.adopt(look, name: name, personalityID: personalityID, &$0, now: now) }
+        guard result == .ok, let d = state.kennel.dogs.last else { report(result); return false }
+        HapticsService.celebrate()
+        showToast(icon: "house.fill", title: "Welcome home, \(d.name)!",
+                  detail: "Give them a job to start their career.")
+        return true
+    }
+
+    func renameDog(_ id: String, to name: String) { mutate(save: true) { _ = sim.renameDog(id, to: name, &$0) } }
+
+    func setFavorite(_ id: String, _ on: Bool) { mutate(save: true) { sim.setFavorite(id, on, &$0) } }
+
+    func setPersonality(_ id: String, _ personalityID: String) { mutate(save: true) { sim.setPersonality(id, personalityID, &$0) } }
+
+    func setAppearance(_ id: String, _ look: DogAppearance) {
+        var result = ActionResult.locked
+        mutate(save: true) { result = sim.setAppearance(id, look, &$0) }
+        if result != .ok { report(result) }
+    }
+
+    func equip(_ itemID: String, colorIndex: Int, on dogID: String) {
+        var result = ActionResult.locked
+        mutate(save: true) { result = sim.equip(itemID, colorIndex: colorIndex, on: dogID, &$0) }
+        if result == .ok { HapticsService.purchase() } else { report(result) }
+    }
+
+    func unequip(slot: String, on dogID: String) { mutate(save: true) { sim.unequip(slot: slot, on: dogID, &$0) } }
+
+    func getItem(_ itemID: String) {
+        guard let item = catalog.item(itemID) else { return }
+        var result = ActionResult.locked
+        mutate(save: true) {
+            switch sim.itemAvailability(item, $0, now: now) {
+            case .buy: result = sim.buyItem(itemID, &$0, now: now)
+            case .claimable: result = sim.claimItem(itemID, &$0, now: now)
+            default: result = .locked
+            }
+        }
+        if result == .ok {
+            HapticsService.celebrate()
+            showToast(icon: "tshirt.fill", title: "\(item.name) added", detail: "Find it in every dog's wardrobe.")
+        } else { report(result) }
+    }
+
+    func saveOutfit(_ dogID: String, name: String) {
+        var result = ActionResult.locked
+        mutate(save: true) { result = sim.saveOutfit(dogID, name: name, &$0) }
+        if result == .ok { HapticsService.purchase() } else { report(result) }
+    }
+
+    func applyOutfit(_ dogID: String, outfitID: String) {
+        mutate(save: true) { _ = sim.applyOutfit(dogID, outfitID: outfitID, &$0) }
+        HapticsService.purchase()
+    }
+
+    func deleteOutfit(_ dogID: String, outfitID: String) { mutate(save: true) { sim.deleteOutfit(dogID, outfitID: outfitID, &$0) } }
+
+    func assignJob(_ dogID: String, to ref: BusinessRef?, replacing: Bool = false) {
+        var result = ActionResult.locked
+        mutate(save: true) { result = sim.assignJob(dogID, to: ref, replacing: replacing, &$0, now: now) }
+        guard result == .ok else { report(result); return }
+        HapticsService.purchase()
+        if let ref, let d = dog(dogID), let b = sim.businessConfig(ref) {
+            showToast(icon: "briefcase.fill", title: "\(d.name) started at \(b.name)",
+                      detail: "+\(Int((sim.jobBonus(d, at: ref) * 100).rounded()))% profit there.")
+        }
+    }
+
+    func promote(_ dogID: String) {
+        var result = ActionResult.locked
+        mutate(save: true) { result = sim.promote(dogID, &$0) }
+        guard result == .ok, let d = dog(dogID) else { HapticsService.denied(); return }
+        HapticsService.celebrate()
+        showToast(icon: "star.circle.fill", title: "\(d.name) is now \(catalog.rung(d.careerRung).title)!",
+                  detail: "Career bonus +\(Int((catalog.rung(d.careerRung).profitBonus * 100).rounded()))% profit.")
+        if let t = d.templateID { barkFor(DogID(rawValue: t), pose: .excited, text: "Promoted!") }
+    }
+
+    func setActiveTitle(_ title: String?) { mutate(save: true) { sim.setActiveTitle(title, &$0) } }
+
+    private func report(_ result: ActionResult) {
+        HapticsService.denied()
+        if case .unavailable(let message) = result { showToast(icon: "exclamationmark.circle.fill", title: "Not yet", detail: message) }
     }
 
     // MARK: - Boosts, store, offline (async because ads / payments are)
@@ -485,6 +626,14 @@ final class GameStore: ObservableObject {
 
     func debugRecruitAll() {
         mutate(save: true) { s in for m in config.managers { s.managers[m.id]?.recruited = true } }
+    }
+
+    func debugUnlockWardrobe() {
+        mutate(save: true) { s in for item in catalog.items { s.kennel.ownedItems.insert(item.id) } }
+    }
+
+    func debugCareerXP(hours: Double) {
+        mutate(save: true) { s in for i in s.kennel.dogs.indices { s.kennel.dogs[i].xp += hours * 3600 } }
     }
 
     func debugUnlockAllTerritories() {

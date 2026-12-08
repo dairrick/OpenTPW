@@ -19,9 +19,13 @@ struct DogsScreen: View {
 
         ScrollView {
             VStack(spacing: 12) {
-                SectionTitle(title: "Your Pack · \(pack.count)",
-                             subtitle: "Every business runs on its own. Each dog manages a group of businesses and boosts them. Train dogs to boost more. Dogs stay when you \(store.config.currency.prestigeAction.lowercased()).")
-                ForEach(pack) { m in DogCard(manager: m, onRename: { editingStarter = true }) }
+                if store.kennelEnabled {
+                    KennelSection()
+                } else {
+                    SectionTitle(title: "Your Pack · \(pack.count)",
+                                 subtitle: "Every business runs on its own. Each dog manages a group of businesses and boosts them. Train dogs to boost more. Dogs stay when you \(store.config.currency.prestigeAction.lowercased()).")
+                    ForEach(pack) { m in DogCard(manager: m, onRename: { editingStarter = true }) }
+                }
 
                 if !story.isEmpty {
                     SectionTitle(title: "Join as you grow", subtitle: "Good Boy Empire regulars. They show up as your empire grows.")
@@ -46,6 +50,8 @@ struct DogCard: View {
     @EnvironmentObject var store: GameStore
     let manager: ManagerConfig
     var onRename: (() -> Void)? = nil
+    /// false inside a dog's profile, which already shows the dog.
+    var showsHeader = true
 
     var body: some View {
         let s = store.state
@@ -55,40 +61,7 @@ struct DogCard: View {
         let tint = store.tint(for: manager.id)
 
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 12) {
-                PackDogView(managerID: manager.id, pose: ms.recruited ? .happy : .sit, height: 76)
-                    .frame(width: 76)
-                    .saturation(revealed ? (ms.recruited ? 1 : 0.6) : 0)
-                    .opacity(revealed ? 1 : 0.5)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(revealed ? store.dogName(manager.id) : "???")
-                            .font(.game(.title3, weight: .heavy)).foregroundStyle(Theme.ink)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                        RarityBadge(rarity: manager.rarity)
-                    }
-                    if let breed = sim.breedName(manager, s), revealed {
-                        Text(breed).font(.game(.caption, weight: .heavy)).foregroundStyle(tint)
-                    }
-                    Text(manager.title).font(.game(.caption, weight: .bold)).foregroundStyle(Theme.inkSoft)
-                    if revealed {
-                        Text(manager.personality).font(.game(.footnote)).foregroundStyle(Theme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if manager.portrait.provisional && revealed {
-                        Pill(text: "Art pending", tint: Theme.inkSoft)
-                    }
-                }
-                Spacer(minLength: 0)
-                if manager.kind == .starter, let onRename {
-                    Button(action: onRename) {
-                        Image(systemName: "pencil.circle.fill").font(.title2).foregroundStyle(Theme.inkSoft)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Rename or change breed")
-                }
-            }
-
+            if showsHeader { header(ms: ms, revealed: revealed, tint: tint) }
             if !revealed {
                 if let c = manager.revealCondition {
                     Label(ConditionText.describe(c, config: store.config), systemImage: "lock.fill")
@@ -105,6 +78,44 @@ struct DogCard: View {
             }
         }
         .gameCard(tint: ms.recruited ? tint : nil)
+    }
+
+    private func header(ms: ManagerState, revealed: Bool, tint: Color) -> some View {
+        let s = store.state
+        let sim = store.sim
+        return HStack(alignment: .top, spacing: 12) {
+            PackDogView(managerID: manager.id, pose: ms.recruited ? .happy : .sit, height: 76)
+                .frame(width: 76)
+                .saturation(revealed ? (ms.recruited ? 1 : 0.6) : 0)
+                .opacity(revealed ? 1 : 0.5)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(revealed ? store.dogName(manager.id) : "???")
+                        .font(.game(.title3, weight: .heavy)).foregroundStyle(Theme.ink)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    RarityBadge(rarity: manager.rarity)
+                }
+                if let breed = sim.breedName(manager, s), revealed {
+                    Text(breed).font(.game(.caption, weight: .heavy)).foregroundStyle(tint)
+                }
+                Text(manager.title).font(.game(.caption, weight: .bold)).foregroundStyle(Theme.inkSoft)
+                if revealed {
+                    Text(manager.personality).font(.game(.footnote)).foregroundStyle(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if manager.portrait.provisional && revealed {
+                    Pill(text: "Art pending", tint: Theme.inkSoft)
+                }
+            }
+            Spacer(minLength: 0)
+            if manager.kind == .starter, let onRename {
+                Button(action: onRename) {
+                    Image(systemName: "pencil.circle.fill").font(.title2).foregroundStyle(Theme.inkSoft)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Rename or change breed")
+            }
+        }
     }
 
     private func managesBlock(level: Int) -> some View {

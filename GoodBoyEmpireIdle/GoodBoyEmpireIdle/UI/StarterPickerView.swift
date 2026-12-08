@@ -33,7 +33,11 @@ struct StarterPickerView: View {
 
                 // Big preview
                 VStack(spacing: 4) {
-                    DrawnDogHead(portrait: selected.portrait, size: 120)
+                    if let look = store.catalog.starterLooks[selected.id].flatMap({ store.catalog.resolve($0) }) {
+                        DogFigure(look: look, size: 170)
+                    } else {
+                        DrawnDogHead(portrait: selected.portrait, size: 120)
+                    }
                     Text(displayName(for: selected))
                         .font(.game(.title3, weight: .heavy)).foregroundStyle(Theme.ink)
                     Text(selected.name).font(.game(.caption, weight: .bold)).foregroundStyle(Theme.inkSoft)
