@@ -104,6 +104,11 @@ public struct Condition: Codable, Hashable {
         case managersRecruited     // includes the player's first dog
         case prestigeCount
         case territoryUnlocked     // target = territory id
+        case dogsOwned             // every dog in the kennel (named + adopted)
+        case breedsCollected       // breeds ever owned (Breed Book)
+        case careerLevel           // highest career rung index of any dog (0 = first rung)
+        case itemsOwned            // wardrobe items owned
+        case collectionsCompleted  // wardrobe collections completed
     }
     public var kind: Kind
     public var value: Double

@@ -1,0 +1,1772 @@
+{
+  "version": 1,
+  "archetypes": [
+    {
+      "id": "compactMuscular",
+      "name": "Compact muscular",
+      "summary": "Wide chest, short sturdy legs, big head (bullies, Frenchies, Pugs).",
+      "bodyLength": 0.46,
+      "bodyHeight": 0.26,
+      "legLength": 0.15,
+      "legWidth": 0.07,
+      "neck": 0.02,
+      "headScale": 1.15,
+      "tuck": 0.1
+    },
+    {
+      "id": "athleticMuscular",
+      "name": "Athletic muscular",
+      "summary": "Muscular but leggier and lighter than compact (Classic-type bullies, terrier athletes).",
+      "bodyLength": 0.5,
+      "bodyHeight": 0.25,
+      "legLength": 0.2,
+      "legWidth": 0.065,
+      "neck": 0.03,
+      "headScale": 1.05,
+      "tuck": 0.25
+    },
+    {
+      "id": "longBodied",
+      "name": "Long-bodied",
+      "summary": "Long back, very short legs (Dachshunds, Corgis, Bassets).",
+      "bodyLength": 0.58,
+      "bodyHeight": 0.2,
+      "legLength": 0.11,
+      "legWidth": 0.06,
+      "neck": 0.02,
+      "headScale": 1.0,
+      "tuck": 0.05
+    },
+    {
+      "id": "smallDelicate",
+      "name": "Small delicate",
+      "summary": "Fine bones, big eyes and ears (Chihuahuas, Toy Poodles, Italian Greyhounds).",
+      "bodyLength": 0.34,
+      "bodyHeight": 0.17,
+      "legLength": 0.17,
+      "legWidth": 0.035,
+      "neck": 0.04,
+      "headScale": 1.3,
+      "tuck": 0.3
+    },
+    {
+      "id": "smallFluffy",
+      "name": "Small fluffy",
+      "summary": "Round silhouette mostly made of coat (Pomeranians, Pekingese).",
+      "bodyLength": 0.34,
+      "bodyHeight": 0.24,
+      "legLength": 0.11,
+      "legWidth": 0.04,
+      "neck": 0.01,
+      "headScale": 1.25,
+      "tuck": 0
+    },
+    {
+      "id": "smallSturdy",
+      "name": "Small sturdy",
+      "summary": "Compact, square little dogs (Beagles, Miniature Poodles, Jack Russells).",
+      "bodyLength": 0.42,
+      "bodyHeight": 0.22,
+      "legLength": 0.15,
+      "legWidth": 0.055,
+      "neck": 0.03,
+      "headScale": 1.1,
+      "tuck": 0.1
+    },
+    {
+      "id": "mediumAthletic",
+      "name": "Medium athletic",
+      "summary": "Balanced, agile working build (Border Collies, Cattle Dogs, Shibas).",
+      "bodyLength": 0.48,
+      "bodyHeight": 0.22,
+      "legLength": 0.22,
+      "legWidth": 0.05,
+      "neck": 0.05,
+      "headScale": 1.0,
+      "tuck": 0.3
+    },
+    {
+      "id": "mediumRugged",
+      "name": "Medium rugged",
+      "summary": "Sturdier medium build with a thick coat (Huskies, many mixes).",
+      "bodyLength": 0.48,
+      "bodyHeight": 0.24,
+      "legLength": 0.21,
+      "legWidth": 0.06,
+      "neck": 0.04,
+      "headScale": 1.0,
+      "tuck": 0.15
+    },
+    {
+      "id": "largeAthletic",
+      "name": "Large athletic",
+      "summary": "Big, strong, balanced (Labs, Goldens, German Shepherds).",
+      "bodyLength": 0.52,
+      "bodyHeight": 0.25,
+      "legLength": 0.24,
+      "legWidth": 0.06,
+      "neck": 0.05,
+      "headScale": 0.95,
+      "tuck": 0.2
+    },
+    {
+      "id": "largeFluffy",
+      "name": "Large fluffy",
+      "summary": "Big dog with a heavy coat (Bernese, Newfoundlands, Great Pyrenees).",
+      "bodyLength": 0.54,
+      "bodyHeight": 0.28,
+      "legLength": 0.23,
+      "legWidth": 0.07,
+      "neck": 0.04,
+      "headScale": 1.0,
+      "tuck": 0.05
+    },
+    {
+      "id": "giantHeavy",
+      "name": "Giant heavy",
+      "summary": "Massive frame and head (Mastiffs, Saint Bernards).",
+      "bodyLength": 0.58,
+      "bodyHeight": 0.3,
+      "legLength": 0.25,
+      "legWidth": 0.085,
+      "neck": 0.04,
+      "headScale": 1.05,
+      "tuck": 0.05
+    },
+    {
+      "id": "tallSlender",
+      "name": "Tall slender",
+      "summary": "Long legs, deep chest, strong tuck-up (Greyhounds, Whippets, Salukis).",
+      "bodyLength": 0.5,
+      "bodyHeight": 0.2,
+      "legLength": 0.3,
+      "legWidth": 0.04,
+      "neck": 0.08,
+      "headScale": 0.85,
+      "tuck": 0.6
+    }
+  ],
+  "coatTypes": [
+    { "id": "smooth", "name": "Smooth", "render": "smooth" },
+    { "id": "double", "name": "Short double", "render": "double" },
+    { "id": "fluffy", "name": "Fluffy double", "render": "fluffy" },
+    { "id": "long", "name": "Long", "render": "long" },
+    { "id": "feathered", "name": "Feathered", "render": "feathered" },
+    { "id": "wire", "name": "Wire", "render": "wire" },
+    { "id": "curly", "name": "Curly", "render": "curly" },
+    { "id": "corded", "name": "Corded", "render": "corded" },
+    { "id": "hairless", "name": "Hairless", "render": "hairless" }
+  ],
+  "coatColors": [
+    { "id": "black", "name": "Black", "hex": "#2B2522", "shadeHex": "#1A1513", "fantasy": false },
+    { "id": "chocolate", "name": "Chocolate", "hex": "#5C3A21", "shadeHex": "#3F2715", "fantasy": false },
+    { "id": "yellow", "name": "Yellow", "hex": "#E8C88A", "shadeHex": "#C9A564", "fantasy": false },
+    { "id": "gold", "name": "Golden", "hex": "#D9A24A", "shadeHex": "#B47F2E", "fantasy": false },
+    { "id": "darkGold", "name": "Dark golden", "hex": "#B9762E", "shadeHex": "#8E5720", "fantasy": false },
+    { "id": "cream", "name": "Cream", "hex": "#F0DEB8", "shadeHex": "#D6BF92", "fantasy": false },
+    { "id": "white", "name": "White", "hex": "#F6F2EA", "shadeHex": "#DCD5C8", "fantasy": false },
+    { "id": "fawn", "name": "Fawn", "hex": "#D7B07A", "shadeHex": "#B48D58", "fantasy": false },
+    { "id": "red", "name": "Red", "hex": "#B5552B", "shadeHex": "#8A3E1C", "fantasy": false },
+    { "id": "orange", "name": "Orange", "hex": "#E08A3A", "shadeHex": "#B86A24", "fantasy": false },
+    { "id": "tan", "name": "Tan", "hex": "#C27A3A", "shadeHex": "#9A5C26", "fantasy": false },
+    { "id": "sable", "name": "Sable", "hex": "#A8743E", "shadeHex": "#6E4A24", "fantasy": false },
+    { "id": "liver", "name": "Liver", "hex": "#6B3B2A", "shadeHex": "#4A271B", "fantasy": false },
+    { "id": "brown", "name": "Brown", "hex": "#8D6E63", "shadeHex": "#6D5047", "fantasy": false },
+    { "id": "caramel", "name": "Caramel", "hex": "#D67826", "shadeHex": "#A85A18", "fantasy": false },
+    { "id": "gray", "name": "Gray", "hex": "#8E9196", "shadeHex": "#6A6D72", "fantasy": false },
+    { "id": "silver", "name": "Silver", "hex": "#C9CED3", "shadeHex": "#A6ACB2", "fantasy": false },
+    { "id": "blue", "name": "Blue", "hex": "#6E7A86", "shadeHex": "#525C66", "fantasy": false },
+    { "id": "apricot", "name": "Apricot", "hex": "#E7AE79", "shadeHex": "#C88D58", "fantasy": false },
+    {
+      "id": "galaxy",
+      "name": "Galaxy Blue",
+      "hex": "#5B6CFF",
+      "shadeHex": "#3E4CCC",
+      "fantasy": true,
+      "unlock": { "kind": "collectionsCompleted", "value": 1 }
+    },
+    {
+      "id": "bubblegum",
+      "name": "Bubblegum",
+      "hex": "#FF8FC7",
+      "shadeHex": "#E06AA6",
+      "fantasy": true,
+      "unlock": { "kind": "careerLevel", "value": 3 }
+    },
+    {
+      "id": "mint",
+      "name": "Mint",
+      "hex": "#7FE0C0",
+      "shadeHex": "#5CBFA0",
+      "fantasy": true,
+      "unlock": { "kind": "breedsCollected", "value": 5 }
+    }
+  ],
+  "markings": [
+    { "id": "solid", "name": "Solid", "render": "none", "usesSecondColor": false },
+    { "id": "mask", "name": "Mask", "render": "mask", "usesSecondColor": true },
+    { "id": "blaze", "name": "Blaze", "render": "blaze", "usesSecondColor": true },
+    { "id": "tuxedo", "name": "Tuxedo", "render": "tuxedo", "usesSecondColor": true },
+    { "id": "tanPoints", "name": "Tan points", "render": "tanPoints", "usesSecondColor": true },
+    { "id": "tricolor", "name": "Tricolor", "render": "tricolor", "usesSecondColor": true },
+    { "id": "houndTri", "name": "Hound tricolor", "render": "houndTricolor", "usesSecondColor": true },
+    { "id": "saddle", "name": "Saddle", "render": "saddle", "usesSecondColor": true },
+    { "id": "brindle", "name": "Brindle", "render": "brindle", "usesSecondColor": true },
+    { "id": "merle", "name": "Merle / dapple", "render": "merle", "usesSecondColor": true },
+    { "id": "sable", "name": "Sable overlay", "render": "sable", "usesSecondColor": true },
+    { "id": "speckled", "name": "Speckled", "render": "speckled", "usesSecondColor": true },
+    { "id": "ticked", "name": "Ticked", "render": "ticked", "usesSecondColor": true },
+    { "id": "piebald", "name": "Piebald", "render": "piebald", "usesSecondColor": true },
+    { "id": "patch", "name": "Eye patch", "render": "patch", "usesSecondColor": true }
+  ],
+  "eyeColors": [
+    { "id": "darkBrown", "name": "Dark brown", "hex": "#2E1C12" },
+    { "id": "brown", "name": "Brown", "hex": "#4A2E1E" },
+    { "id": "amber", "name": "Amber", "hex": "#B7792A" },
+    { "id": "hazel", "name": "Hazel", "hex": "#8A6A3A" },
+    { "id": "blue", "name": "Blue", "hex": "#6FA8DC" }
+  ],
+  "personalities": [
+    { "id": "playful", "name": "Playful", "blurb": "Turns every task into a game." },
+    { "id": "loyal", "name": "Loyal", "blurb": "Never leaves your side (or the till)." },
+    { "id": "curious", "name": "Curious", "blurb": "Has sniffed every box in the warehouse." },
+    { "id": "chill", "name": "Chill", "blurb": "Unbothered. Moisturized. Napping." },
+    { "id": "bossy", "name": "Bossy", "blurb": "Born to run a meeting." },
+    { "id": "goofy", "name": "Goofy", "blurb": "Trips over nothing, somehow lands on its feet." },
+    { "id": "brave", "name": "Brave", "blurb": "Barks at squirrels twice its size." },
+    { "id": "gentle", "name": "Gentle", "blurb": "Greets every customer with a slow tail wag." },
+    { "id": "foodie", "name": "Foodie", "blurb": "Knows where every treat is kept." },
+    { "id": "diva", "name": "Diva", "blurb": "Ready for the runway at all times." }
+  ],
+  "breeds": [
+    {
+      "alternateNames": ["Bully"],
+      "otherRegistries": ["ABKC (American Bully Kennel Club): Pocket, Standard, Classic and XL varieties"],
+      "markingColors": ["white", "tan", "black", "fawn"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "americanBully",
+      "name": "American Bully",
+      "akc": { "status": "notRecognized" },
+      "ukc": { "status": "recognized", "group": "Companion Dog", "notes": "Recognized by UKC in 2013. UKC has one standard; size varieties come from the ABKC." },
+      "origin": "United States, 1980s-1990s",
+      "historicalPurpose": "Companion",
+      "characteristics": "A muscular, compact companion with a broad head and chest, bred for a friendly, people-oriented temperament rather than work.",
+      "temperament": ["confident", "friendly", "eager to please"],
+      "sizeClass": "medium",
+      "archetype": "compactMuscular",
+      "headShape": "broad",
+      "muzzle": "medium",
+      "ears": "rose",
+      "tail": "straight",
+      "sizeVarieties": [
+        { "id": "pocket", "name": "Pocket", "sizeScale": 0.45, "notes": "ABKC variety" },
+        { "id": "standard", "name": "Standard", "sizeScale": 0.6, "notes": "ABKC variety" },
+        { "id": "classic", "name": "Classic", "sizeScale": 0.6, "archetype": "athleticMuscular", "notes": "ABKC variety: lighter frame" },
+        { "id": "xl", "name": "XL", "sizeScale": 0.72, "notes": "ABKC variety" }
+      ],
+      "coatVarieties": [
+        { "id": "smooth", "name": "Smooth", "coatType": "smooth" }
+      ],
+      "colors": ["black", "blue", "fawn", "chocolate", "white", "tan", "red"],
+      "markings": ["solid", "piebald", "tuxedo", "tricolor", "brindle"],
+      "eyeColors": ["brown", "darkBrown", "hazel", "amber"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.ukcdogs.com/american-bully"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. Merle is omitted (disqualified by the ABKC and linked to health problems). Exaggerated 'exotic' types are not modeled."
+      }
+    },
+    {
+      "alternateNames": [],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "goldenRetriever",
+      "name": "Golden Retriever",
+      "akc": { "status": "recognized", "group": "Sporting" },
+      "ukc": { "status": "recognized", "group": "Gun Dog" },
+      "origin": "Scotland, mid-1800s",
+      "historicalPurpose": "Retrieving waterfowl and upland game",
+      "characteristics": "A powerful, kindly gundog with a dense water-repellent golden coat and feathering on the legs, chest and tail.",
+      "temperament": ["friendly", "reliable", "trustworthy"],
+      "sizeClass": "large",
+      "archetype": "largeAthletic",
+      "headShape": "broad",
+      "muzzle": "medium",
+      "ears": "drop",
+      "tail": "feathered",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.82 }
+      ],
+      "coatVarieties": [
+        { "id": "feathered", "name": "Feathered", "coatType": "feathered" }
+      ],
+      "colors": ["gold", "darkGold", "yellow", "cream"],
+      "markings": ["solid"],
+      "eyeColors": ["darkBrown", "brown"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/golden-retriever/", "https://www.ukcdogs.com/golden-retriever"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. 'Cream' is accepted by some registries (e.g. The Kennel Club UK); check AKC wording."
+      }
+    },
+    {
+      "alternateNames": [],
+      "markingColors": ["tan", "white", "black", "fawn"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "chihuahua",
+      "name": "Chihuahua",
+      "akc": { "status": "recognized", "group": "Toy" },
+      "ukc": { "status": "recognized", "group": "Companion Dog" },
+      "origin": "Mexico",
+      "historicalPurpose": "Companion",
+      "characteristics": "The smallest recognized breed: an alert, graceful little dog with a rounded 'apple' head and large upright ears, in smooth and long coats.",
+      "temperament": ["charming", "graceful", "sassy"],
+      "sizeClass": "toy",
+      "archetype": "smallDelicate",
+      "headShape": "round",
+      "muzzle": "short",
+      "ears": "erect",
+      "tail": "sickle",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.28 }
+      ],
+      "coatVarieties": [
+        { "id": "smooth", "name": "Smooth coat", "coatType": "smooth" },
+        { "id": "long", "name": "Long coat", "coatType": "long" }
+      ],
+      "colors": ["fawn", "cream", "black", "chocolate", "white", "red", "blue", "tan"],
+      "markings": ["solid", "tanPoints", "piebald", "tuxedo", "brindle", "sable"],
+      "eyeColors": ["darkBrown", "brown", "amber"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/chihuahua/", "https://www.ukcdogs.com/chihuahua"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified."
+      }
+    },
+    {
+      "alternateNames": ["Teckel", "Doxie"],
+      "markingColors": ["tan", "cream", "silver", "black"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "dachshund",
+      "name": "Dachshund",
+      "akc": { "status": "recognized", "group": "Hound" },
+      "ukc": { "status": "recognized", "group": "Scenthound" },
+      "origin": "Germany",
+      "historicalPurpose": "Hunting badgers and other burrowing animals",
+      "characteristics": "Long and low with a deep chest, built to follow game underground; comes in two sizes and three coats.",
+      "temperament": ["curious", "friendly", "spunky"],
+      "sizeClass": "small",
+      "archetype": "longBodied",
+      "headShape": "long",
+      "muzzle": "long",
+      "ears": "drop",
+      "tail": "straight",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.42 },
+        { "id": "miniature", "name": "Miniature", "sizeScale": 0.32 }
+      ],
+      "coatVarieties": [
+        { "id": "smooth", "name": "Smooth", "coatType": "smooth" },
+        { "id": "longhaired", "name": "Longhaired", "coatType": "long" },
+        { "id": "wirehaired", "name": "Wirehaired", "coatType": "wire" }
+      ],
+      "colors": ["red", "cream", "black", "chocolate", "blue", "fawn"],
+      "markings": ["solid", "tanPoints", "merle", "brindle", "piebald", "sable"],
+      "eyeColors": ["darkBrown", "brown", "amber"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/dachshund/", "https://www.ukcdogs.com/dachshund"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. Double dapple is omitted (health problems). Blue eyes in dapples are not modeled."
+      }
+    },
+    {
+      "alternateNames": ["Alsatian", "GSD"],
+      "markingColors": ["black"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "germanShepherd",
+      "name": "German Shepherd Dog",
+      "akc": { "status": "recognized", "group": "Herding" },
+      "ukc": { "status": "recognized", "group": "Herding Dog" },
+      "origin": "Germany, 1899",
+      "historicalPurpose": "Herding and guarding sheep; later police and service work",
+      "characteristics": "A strong, agile, well-muscled dog of noble character, slightly longer than tall, with a smooth ground-covering trot.",
+      "temperament": ["confident", "courageous", "smart"],
+      "sizeClass": "large",
+      "archetype": "largeAthletic",
+      "headShape": "wedge",
+      "muzzle": "long",
+      "ears": "erect",
+      "tail": "saber",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.86 }
+      ],
+      "coatVarieties": [
+        { "id": "double", "name": "Medium double", "coatType": "double" },
+        { "id": "long", "name": "Long coat", "coatType": "long" }
+      ],
+      "colors": ["tan", "red", "black", "gray"],
+      "markings": ["saddle", "solid", "sable"],
+      "eyeColors": ["darkBrown", "brown"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/german-shepherd-dog/", "https://www.ukcdogs.com/german-shepherd"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. White is a disqualification in the AKC standard; the UKC recognizes the White Shepherd as a separate breed."
+      }
+    },
+    {
+      "alternateNames": ["Pom"],
+      "markingColors": ["tan", "white", "black", "silver"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "pomeranian",
+      "name": "Pomeranian",
+      "akc": { "status": "recognized", "group": "Toy" },
+      "ukc": { "status": "recognized", "group": "Companion Dog", "notes": "Group placement to confirm." },
+      "origin": "Pomerania (Germany/Poland); developed in England",
+      "historicalPurpose": "Companion (bred down from larger Spitz sled dogs)",
+      "characteristics": "A tiny Spitz with a fox-like face, a profuse stand-off double coat and a plumed tail carried over the back.",
+      "temperament": ["inquisitive", "bold", "lively"],
+      "sizeClass": "toy",
+      "archetype": "smallFluffy",
+      "headShape": "wedge",
+      "muzzle": "short",
+      "ears": "erect",
+      "tail": "plume",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.28 }
+      ],
+      "coatVarieties": [
+        { "id": "fluffy", "name": "Double coat", "coatType": "fluffy" }
+      ],
+      "colors": ["orange", "cream", "black", "white", "chocolate", "sable", "blue", "red"],
+      "markings": ["solid", "sable", "tanPoints", "piebald", "merle"],
+      "eyeColors": ["darkBrown", "brown"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/pomeranian/", "https://www.ukcdogs.com/pomeranian"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. Double merle is omitted."
+      }
+    },
+    {
+      "alternateNames": ["Blue Heeler", "Red Heeler", "Queensland Heeler"],
+      "markingColors": ["white", "tan", "black", "red"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "australianCattleDog",
+      "name": "Australian Cattle Dog",
+      "akc": { "status": "recognized", "group": "Herding" },
+      "ukc": { "status": "recognized", "group": "Herding Dog" },
+      "origin": "Australia, 1800s",
+      "historicalPurpose": "Droving cattle over long distances",
+      "characteristics": "A compact, muscular herder with tremendous stamina, in blue (mottled or speckled) or red speckle, often with tan markings.",
+      "temperament": ["alert", "curious", "pleasant"],
+      "sizeClass": "medium",
+      "archetype": "mediumAthletic",
+      "headShape": "broad",
+      "muzzle": "medium",
+      "ears": "erect",
+      "tail": "straight",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.6 }
+      ],
+      "coatVarieties": [
+        { "id": "double", "name": "Short double", "coatType": "double" }
+      ],
+      "colors": ["blue", "red"],
+      "markings": ["speckled", "tanPoints", "patch"],
+      "eyeColors": ["darkBrown", "brown"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/australian-cattle-dog/", "https://www.ukcdogs.com/australian-cattle-dog"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified."
+      }
+    },
+    {
+      "alternateNames": [],
+      "markingColors": ["black", "white", "fawn"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "greyhound",
+      "name": "Greyhound",
+      "akc": { "status": "recognized", "group": "Hound" },
+      "ukc": { "status": "recognized", "group": "Sighthound & Pariah Dog" },
+      "origin": "Ancient; developed in Britain",
+      "historicalPurpose": "Coursing hare by sight; later racing",
+      "characteristics": "The classic sighthound: long legs, a deep chest, an arched loin and a strong tuck-up, built for explosive speed.",
+      "temperament": ["gentle", "independent", "noble"],
+      "sizeClass": "large",
+      "archetype": "tallSlender",
+      "headShape": "long",
+      "muzzle": "long",
+      "ears": "rose",
+      "tail": "whip",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.8 }
+      ],
+      "coatVarieties": [
+        { "id": "smooth", "name": "Smooth", "coatType": "smooth" }
+      ],
+      "colors": ["black", "white", "fawn", "red", "blue"],
+      "markings": ["solid", "brindle", "piebald", "tuxedo"],
+      "eyeColors": ["darkBrown", "brown"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/greyhound/", "https://www.ukcdogs.com/greyhound"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified."
+      }
+    },
+    {
+      "alternateNames": ["Lab"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "labradorRetriever",
+      "name": "Labrador Retriever",
+      "akc": { "status": "recognized", "group": "Sporting" },
+      "ukc": { "status": "recognized", "group": "Gun Dog" },
+      "origin": "Newfoundland; developed in Britain",
+      "historicalPurpose": "Retrieving game and fishing nets",
+      "characteristics": "A strongly built, athletic retriever with a short dense coat and a thick 'otter' tail, in black, yellow or chocolate.",
+      "temperament": ["friendly", "active", "outgoing"],
+      "sizeClass": "large",
+      "archetype": "largeAthletic",
+      "headShape": "broad",
+      "muzzle": "medium",
+      "ears": "drop",
+      "tail": "otter",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.8 }
+      ],
+      "coatVarieties": [
+        { "id": "double", "name": "Short double", "coatType": "double" }
+      ],
+      "colors": ["black", "yellow", "chocolate"],
+      "markings": ["solid"],
+      "eyeColors": ["brown", "darkBrown", "hazel"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/labrador-retriever/", "https://www.ukcdogs.com/labrador-retriever"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified."
+      }
+    },
+    {
+      "alternateNames": [],
+      "markingColors": ["black", "white"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "beagle",
+      "name": "Beagle",
+      "akc": { "status": "recognized", "group": "Hound", "notes": "Two varieties: 13 inches and under; over 13 up to 15 inches." },
+      "ukc": { "status": "recognized", "group": "Scenthound" },
+      "origin": "England",
+      "historicalPurpose": "Hunting rabbits in packs",
+      "characteristics": "A merry, sturdy little scenthound with a pleading expression, long soft ears and a white-tipped tail carried high.",
+      "temperament": ["merry", "friendly", "curious"],
+      "sizeClass": "small",
+      "archetype": "smallSturdy",
+      "headShape": "round",
+      "muzzle": "medium",
+      "ears": "drop",
+      "tail": "straight",
+      "sizeVarieties": [
+        { "id": "under13", "name": "13 inch", "sizeScale": 0.36, "notes": "AKC variety" },
+        { "id": "upTo15", "name": "15 inch", "sizeScale": 0.42, "notes": "AKC variety" }
+      ],
+      "coatVarieties": [
+        { "id": "smooth", "name": "Short", "coatType": "smooth" }
+      ],
+      "colors": ["tan", "red", "cream"],
+      "markings": ["houndTri", "tuxedo", "piebald", "saddle"],
+      "eyeColors": ["brown", "hazel"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/beagle/", "https://www.ukcdogs.com/beagle"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified."
+      }
+    },
+    {
+      "alternateNames": ["Corgi", "Pembroke"],
+      "markingColors": ["white", "tan"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "pembrokeWelshCorgi",
+      "name": "Pembroke Welsh Corgi",
+      "akc": { "status": "recognized", "group": "Herding" },
+      "ukc": { "status": "recognized", "group": "Herding Dog" },
+      "origin": "Pembrokeshire, Wales",
+      "historicalPurpose": "Herding cattle by nipping at their heels",
+      "characteristics": "A low-set, sturdy herder with a fox-like head and upright ears; many are born with a natural bobtail.",
+      "temperament": ["affectionate", "smart", "alert"],
+      "sizeClass": "small",
+      "archetype": "longBodied",
+      "headShape": "wedge",
+      "muzzle": "medium",
+      "ears": "erect",
+      "tail": "bob",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.4 }
+      ],
+      "coatVarieties": [
+        { "id": "double", "name": "Medium double", "coatType": "double" }
+      ],
+      "colors": ["red", "sable", "fawn", "black"],
+      "markings": ["tuxedo", "blaze", "tricolor", "solid"],
+      "eyeColors": ["brown", "darkBrown", "hazel"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/pembroke-welsh-corgi/", "https://www.ukcdogs.com/pembroke-welsh-corgi"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. Tail docking is not modeled; every corgi is drawn with a natural bobtail."
+      }
+    },
+    {
+      "alternateNames": ["Husky"],
+      "markingColors": ["white"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "siberianHusky",
+      "name": "Siberian Husky",
+      "akc": { "status": "recognized", "group": "Working" },
+      "ukc": { "status": "recognized", "group": "Northern Breed" },
+      "origin": "Northeast Siberia (Chukchi people)",
+      "historicalPurpose": "Pulling light loads over long distances by sled",
+      "characteristics": "A medium, light-footed sled dog with a thick double coat, a brush tail and striking facial masks; eyes may be brown, blue or one of each.",
+      "temperament": ["loyal", "mischievous", "outgoing"],
+      "sizeClass": "medium",
+      "archetype": "mediumRugged",
+      "headShape": "wedge",
+      "muzzle": "medium",
+      "ears": "erect",
+      "tail": "sickle",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.66 }
+      ],
+      "coatVarieties": [
+        { "id": "double", "name": "Medium double", "coatType": "double" }
+      ],
+      "colors": ["gray", "black", "red", "sable", "white", "silver"],
+      "markings": ["mask", "piebald", "solid"],
+      "eyeColors": ["brown", "blue", "amber"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/siberian-husky/", "https://www.ukcdogs.com/siberian-husky"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. Bi-eyed and parti-eyed dogs are not modeled yet (one eye color per dog)."
+      }
+    },
+    {
+      "alternateNames": [],
+      "earOptions": ["semiErect", "erect", "drop"],
+      "markingColors": ["white", "tan", "gray"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "borderCollie",
+      "name": "Border Collie",
+      "akc": { "status": "recognized", "group": "Herding" },
+      "ukc": { "status": "recognized", "group": "Herding Dog" },
+      "origin": "Anglo-Scottish border",
+      "historicalPurpose": "Herding sheep",
+      "characteristics": "A tireless, intensely focused herder with a famous 'eye'; rough and smooth coats; many color patterns are allowed.",
+      "temperament": ["affectionate", "smart", "energetic"],
+      "sizeClass": "medium",
+      "archetype": "mediumAthletic",
+      "headShape": "wedge",
+      "muzzle": "medium",
+      "ears": "semiErect",
+      "tail": "feathered",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.6 }
+      ],
+      "coatVarieties": [
+        { "id": "rough", "name": "Rough coat", "coatType": "feathered" },
+        { "id": "smooth", "name": "Smooth coat", "coatType": "smooth" }
+      ],
+      "colors": ["black", "red", "blue", "chocolate", "liver"],
+      "markings": ["tuxedo", "tricolor", "merle", "solid"],
+      "eyeColors": ["brown", "amber", "blue"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/border-collie/", "https://www.ukcdogs.com/border-collie"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified."
+      }
+    },
+    {
+      "alternateNames": ["Mutt", "All-American"],
+      "earOptions": ["drop", "semiErect", "erect", "rose", "button"],
+      "markingColors": ["white", "cream", "tan", "black", "gray", "brown", "fawn"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "mixedBreed",
+      "name": "Mixed Breed",
+      "akc": { "status": "notRecognized", "notes": "Mixed breeds can join the AKC Canine Partners program for sports." },
+      "ukc": { "status": "notRecognized" },
+      "origin": "Everywhere",
+      "historicalPurpose": "Best friend",
+      "characteristics": "One of a kind. Mixed breed dogs can look like anything, so every option here is open.",
+      "temperament": ["unique"],
+      "sizeClass": "medium",
+      "archetype": "mediumRugged",
+      "headShape": "medium",
+      "muzzle": "medium",
+      "ears": "drop",
+      "tail": "straight",
+      "sizeVarieties": [
+        { "id": "small", "name": "Small", "sizeScale": 0.4, "archetype": "smallSturdy" },
+        { "id": "medium", "name": "Medium", "sizeScale": 0.6 },
+        { "id": "large", "name": "Large", "sizeScale": 0.8, "archetype": "largeAthletic" },
+        { "id": "longLow", "name": "Long and low", "sizeScale": 0.45, "archetype": "longBodied" }
+      ],
+      "coatVarieties": [
+        { "id": "short", "name": "Short", "coatType": "smooth" },
+        { "id": "double", "name": "Double", "coatType": "double" },
+        { "id": "wire", "name": "Wiry", "coatType": "wire" },
+        { "id": "long", "name": "Long", "coatType": "feathered" },
+        { "id": "curly", "name": "Curly", "coatType": "curly" }
+      ],
+      "colors": ["black", "chocolate", "yellow", "gold", "cream", "white", "fawn", "red", "tan", "sable", "liver", "brown", "caramel", "gray", "blue", "apricot"],
+      "markings": ["solid", "mask", "blaze", "tuxedo", "tanPoints", "tricolor", "saddle", "brindle", "merle", "speckled", "ticked", "piebald", "patch"],
+      "eyeColors": ["brown", "darkBrown", "amber", "hazel", "blue"],
+      "verification": { "status": "verified", "sources": [], "notes": "Not a registry breed; nothing to verify." }
+    },
+    {
+      "alternateNames": ["Shiba"],
+      "markingColors": ["cream", "tan"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "shibaInu",
+      "name": "Shiba Inu",
+      "akc": { "status": "recognized", "group": "Non-Sporting" },
+      "ukc": { "status": "recognized", "group": "Northern Breed" },
+      "origin": "Japan",
+      "historicalPurpose": "Flushing small game in mountain brush",
+      "characteristics": "A small, agile, foxy Spitz with a curled tail and 'urajiro' cream shading on the cheeks, throat and belly.",
+      "temperament": ["alert", "active", "attentive"],
+      "sizeClass": "small",
+      "archetype": "mediumAthletic",
+      "headShape": "wedge",
+      "muzzle": "medium",
+      "ears": "erect",
+      "tail": "curled",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.45 }
+      ],
+      "coatVarieties": [
+        { "id": "double", "name": "Double", "coatType": "double" }
+      ],
+      "colors": ["red", "black", "sable", "cream"],
+      "markings": ["mask", "tanPoints"],
+      "eyeColors": ["darkBrown", "brown"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/shiba-inu/", "https://www.ukcdogs.com/shiba-inu"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. Check whether cream is allowed or a fault in each registry."
+      }
+    },
+    {
+      "alternateNames": ["Berner"],
+      "markingColors": ["tan"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "berneseMountainDog",
+      "name": "Bernese Mountain Dog",
+      "akc": { "status": "recognized", "group": "Working" },
+      "ukc": { "status": "recognized", "group": "Guardian Dog" },
+      "origin": "Canton of Bern, Switzerland",
+      "historicalPurpose": "Farm work: drafting carts, driving cattle, watchdog",
+      "characteristics": "A large, sturdy, tricolored farm dog with a long silky coat, calm and good-natured.",
+      "temperament": ["good-natured", "calm", "strong"],
+      "sizeClass": "large",
+      "archetype": "largeFluffy",
+      "headShape": "broad",
+      "muzzle": "medium",
+      "ears": "drop",
+      "tail": "feathered",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.9 }
+      ],
+      "coatVarieties": [
+        { "id": "long", "name": "Long", "coatType": "feathered" }
+      ],
+      "colors": ["black"],
+      "markings": ["tricolor"],
+      "eyeColors": ["darkBrown", "brown"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/bernese-mountain-dog/", "https://www.ukcdogs.com/bernese-mountain-dog"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified."
+      }
+    },
+    {
+      "alternateNames": ["Caniche", "Pudel"],
+      "availability": "shelter",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "poodle",
+      "name": "Poodle",
+      "akc": { "status": "recognized", "group": "Toy (Toy) / Non-Sporting (Miniature, Standard)" },
+      "ukc": { "status": "recognized", "group": "Gun Dog (Standard); Companion Dog (Miniature, Toy)", "notes": "Group placement to confirm." },
+      "origin": "Germany; developed in France",
+      "historicalPurpose": "Water retrieving (Standard); companion (Miniature, Toy)",
+      "characteristics": "An elegant, very intelligent dog with a dense curly (or corded) single coat, in three sizes judged to one standard.",
+      "temperament": ["proud", "smart", "active"],
+      "sizeClass": "medium",
+      "archetype": "mediumAthletic",
+      "headShape": "long",
+      "muzzle": "long",
+      "ears": "drop",
+      "tail": "straight",
+      "sizeVarieties": [
+        { "id": "toy", "name": "Toy", "sizeScale": 0.3, "archetype": "smallDelicate" },
+        { "id": "miniature", "name": "Miniature", "sizeScale": 0.45, "archetype": "smallSturdy" },
+        { "id": "standard", "name": "Standard", "sizeScale": 0.78 }
+      ],
+      "coatVarieties": [
+        { "id": "curly", "name": "Curly", "coatType": "curly" },
+        { "id": "corded", "name": "Corded", "coatType": "corded" }
+      ],
+      "colors": ["white", "black", "apricot", "cream", "chocolate", "silver", "red", "blue", "gray"],
+      "markings": ["solid"],
+      "eyeColors": ["darkBrown", "brown", "amber"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/poodle-standard/", "https://www.ukcdogs.com/poodle"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. Parti colors exist but are not accepted in AKC conformation; omitted for now."
+      }
+    },
+    {
+      "alternateNames": [],
+      "markingColors": ["black"],
+      "availability": "template",
+      "availabilityNote": "Pugs join your pack with Pickles (Pug Pack in the store).",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "pug",
+      "name": "Pug",
+      "akc": { "status": "recognized", "group": "Toy" },
+      "ukc": { "status": "recognized", "group": "Companion Dog" },
+      "origin": "China",
+      "historicalPurpose": "Companion to Chinese emperors",
+      "characteristics": "A square, cobby toy dog with a wrinkled face, a black mask and a tightly curled tail.",
+      "temperament": ["charming", "mischievous", "loving"],
+      "sizeClass": "small",
+      "archetype": "compactMuscular",
+      "headShape": "round",
+      "muzzle": "short",
+      "ears": "button",
+      "tail": "curled",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.32 }
+      ],
+      "coatVarieties": [
+        { "id": "smooth", "name": "Smooth", "coatType": "smooth" }
+      ],
+      "colors": ["fawn", "black", "silver", "apricot"],
+      "markings": ["mask", "solid"],
+      "eyeColors": ["darkBrown"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/pug/", "https://www.ukcdogs.com/pug"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. Drawn with a moderate muzzle: extreme flat faces are never shown as more desirable."
+      }
+    },
+    {
+      "alternateNames": ["Frenchie"],
+      "markingColors": ["black", "white"],
+      "availability": "template",
+      "availabilityNote": "French Bulldogs join your pack with Waffles (store).",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "frenchBulldog",
+      "name": "French Bulldog",
+      "akc": { "status": "recognized", "group": "Non-Sporting" },
+      "ukc": { "status": "recognized", "group": "Companion Dog" },
+      "origin": "France (from English toy bulldogs)",
+      "historicalPurpose": "Companion",
+      "characteristics": "A small, muscular companion with a square head and distinctive upright 'bat' ears.",
+      "temperament": ["adaptable", "playful", "smart"],
+      "sizeClass": "small",
+      "archetype": "compactMuscular",
+      "headShape": "broad",
+      "muzzle": "short",
+      "ears": "bat",
+      "tail": "bob",
+      "sizeVarieties": [
+        { "id": "standard", "name": "Standard", "sizeScale": 0.38 }
+      ],
+      "coatVarieties": [
+        { "id": "smooth", "name": "Smooth", "coatType": "smooth" }
+      ],
+      "colors": ["fawn", "cream", "white"],
+      "markings": ["solid", "mask", "brindle", "piebald"],
+      "eyeColors": ["darkBrown", "brown"],
+      "verification": {
+        "status": "unverified",
+        "sources": ["https://www.akc.org/dog-breeds/french-bulldog/", "https://www.ukcdogs.com/french-bulldog"],
+        "notes": "Filled in from general knowledge for the prototype. Check every field against the registry pages before marking verified. 'Fad' colors such as blue and merle are disqualified by the AKC and omitted. Moderate muzzle only."
+      }
+    },
+    {
+      "alternateNames": ["Groodle"],
+      "otherRegistries": ["No major all-breed registry: a designer cross of Golden Retriever and Poodle"],
+      "markingColors": ["white"],
+      "availability": "template",
+      "availabilityNote": "Goldendoodles join your pack with Teddy (store).",
+      "assets": { "status": "vectorPlaceholder" },
+      "id": "goldendoodle",
+      "name": "Goldendoodle",
+      "akc": { "status": "notRecognized" },
+      "ukc": { "status": "notRecognized" },
+      "origin": "United States and Australia, 1990s",
+      "historicalPurpose": "Companion and assistance dog",
+      "characteristics": "A friendly Golden Retriever x Poodle cross whose coat can be curly, wavy or straight.",
+      "temperament": ["friendly", "social", "clever"],
+      "sizeClass": "medium",
+      "archetype": "largeAthletic",
+      "headShape": "round",
+      "muzzle": "medium",
+      "ears": "drop",
+      "tail": "feathered",
+      "sizeVarieties": [
+        { "id": "mini", "name": "Mini", "sizeScale": 0.45, "archetype": "smallSturdy" },
+        { "id": "medium", "name": "Medium", "sizeScale": 0.6, "archetype": "mediumAthletic" },
+        { "id": "standard", "name": "Standard", "sizeScale": 0.78 }
+      ],
+      "coatVarieties": [
+        { "id": "curly", "name": "Curly", "coatType": "curly" },
+        { "id": "wavy", "name": "Wavy", "coatType": "fluffy" },
+        { "id": "straight", "name": "Straight", "coatType": "feathered" }
+      ],
+      "colors": ["apricot", "cream", "red", "gold", "chocolate", "black", "white"],
+      "markings": ["solid", "piebald"],
+      "eyeColors": ["darkBrown", "brown"],
+      "verification": { "status": "verified", "sources": [], "notes": "Not a registry breed; nothing to verify." }
+    }
+  ],
+  "templateLooks": {
+    "diesel": {
+      "breedID": "mixedBreed",
+      "sizeID": "large",
+      "coatID": "short",
+      "colorID": "caramel",
+      "markingID": "blaze",
+      "eyeColorID": "brown",
+      "markingColorID": "cream",
+      "ears": "semiErect"
+    },
+    "yeti": {
+      "breedID": "mixedBreed",
+      "sizeID": "small",
+      "coatID": "short",
+      "colorID": "white",
+      "markingID": "ticked",
+      "eyeColorID": "darkBrown",
+      "markingColorID": "gray",
+      "ears": "erect"
+    },
+    "astro": { "breedID": "mixedBreed", "sizeID": "large", "coatID": "short", "colorID": "brown", "markingID": "solid", "eyeColorID": "brown", "ears": "semiErect" },
+    "mildred": {
+      "breedID": "mixedBreed",
+      "sizeID": "longLow",
+      "coatID": "short",
+      "colorID": "fawn",
+      "markingID": "blaze",
+      "eyeColorID": "brown",
+      "markingColorID": "cream",
+      "ears": "semiErect"
+    },
+    "mochi": {
+      "breedID": "shibaInu",
+      "sizeID": "standard",
+      "coatID": "double",
+      "colorID": "red",
+      "markingID": "mask",
+      "eyeColorID": "darkBrown",
+      "markingColorID": "cream"
+    },
+    "biscuit": {
+      "breedID": "berneseMountainDog",
+      "sizeID": "standard",
+      "coatID": "long",
+      "colorID": "black",
+      "markingID": "tricolor",
+      "eyeColorID": "darkBrown",
+      "markingColorID": "tan"
+    },
+    "duchess": { "breedID": "poodle", "sizeID": "standard", "coatID": "curly", "colorID": "white", "markingID": "solid", "eyeColorID": "darkBrown" },
+    "pickles": {
+      "breedID": "pug",
+      "sizeID": "standard",
+      "coatID": "smooth",
+      "colorID": "fawn",
+      "markingID": "mask",
+      "eyeColorID": "darkBrown",
+      "markingColorID": "black"
+    },
+    "waffles": {
+      "breedID": "frenchBulldog",
+      "sizeID": "standard",
+      "coatID": "smooth",
+      "colorID": "fawn",
+      "markingID": "mask",
+      "eyeColorID": "darkBrown",
+      "markingColorID": "black"
+    },
+    "teddy": { "breedID": "goldendoodle", "sizeID": "standard", "coatID": "curly", "colorID": "apricot", "markingID": "solid", "eyeColorID": "darkBrown" }
+  },
+  "starterLooks": {
+    "golden": { "breedID": "goldenRetriever", "sizeID": "standard", "coatID": "feathered", "colorID": "gold", "markingID": "solid", "eyeColorID": "darkBrown" },
+    "chocolateLab": { "breedID": "labradorRetriever", "sizeID": "standard", "coatID": "double", "colorID": "chocolate", "markingID": "solid", "eyeColorID": "brown" },
+    "beagle": {
+      "breedID": "beagle",
+      "sizeID": "upTo15",
+      "coatID": "smooth",
+      "colorID": "tan",
+      "markingID": "houndTri",
+      "eyeColorID": "brown",
+      "markingColorID": "black"
+    },
+    "corgi": {
+      "breedID": "pembrokeWelshCorgi",
+      "sizeID": "standard",
+      "coatID": "double",
+      "colorID": "red",
+      "markingID": "tuxedo",
+      "eyeColorID": "brown",
+      "markingColorID": "white"
+    },
+    "husky": {
+      "breedID": "siberianHusky",
+      "sizeID": "standard",
+      "coatID": "double",
+      "colorID": "gray",
+      "markingID": "mask",
+      "eyeColorID": "blue",
+      "markingColorID": "white"
+    },
+    "dachshund": { "breedID": "dachshund", "sizeID": "standard", "coatID": "smooth", "colorID": "red", "markingID": "solid", "eyeColorID": "darkBrown" },
+    "borderCollie": {
+      "breedID": "borderCollie",
+      "sizeID": "standard",
+      "coatID": "rough",
+      "colorID": "black",
+      "markingID": "tuxedo",
+      "eyeColorID": "brown",
+      "markingColorID": "white"
+    },
+    "mutt": {
+      "breedID": "mixedBreed",
+      "sizeID": "medium",
+      "coatID": "short",
+      "colorID": "tan",
+      "markingID": "blaze",
+      "eyeColorID": "brown",
+      "markingColorID": "white",
+      "ears": "semiErect"
+    }
+  },
+  "slots": [
+    { "id": "head", "name": "Head", "symbol": "crown.fill", "anchor": "head", "layer": 60 },
+    { "id": "eyes", "name": "Eyes", "symbol": "eyeglasses", "anchor": "eyes", "layer": 70 },
+    { "id": "neck", "name": "Neck", "symbol": "seal.fill", "anchor": "neck", "layer": 50 },
+    { "id": "body", "name": "Body", "symbol": "tshirt.fill", "anchor": "torso", "layer": 40 },
+    { "id": "back", "name": "Back", "symbol": "backpack.fill", "anchor": "back", "layer": 45 },
+    { "id": "feet", "name": "Feet", "symbol": "shoe.fill", "anchor": "paws", "layer": 35 },
+    { "id": "held", "name": "Held", "symbol": "hand.raised.fill", "anchor": "mouth", "layer": 80 },
+    { "id": "effect", "name": "Effect", "symbol": "sparkles", "anchor": "torso", "layer": 90 }
+  ],
+  "items": [
+    {
+      "id": "collarClassic",
+      "name": "Classic Collar",
+      "description": "Every good boy's first accessory.",
+      "slot": "neck",
+      "category": "collar",
+      "style": "collar",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#D64545", "#3E7CC9", "#4CAF50", "#F2B233"],
+      "acquisition": { "kind": "free" },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "collarClassic"
+    },
+    {
+      "id": "bandanaBasic",
+      "name": "Bandana",
+      "description": "Folded just right.",
+      "slot": "neck",
+      "category": "bandana",
+      "style": "bandana",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#D64545", "#3E7CC9", "#8E5BD6"],
+      "acquisition": { "kind": "free" },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "bandanaBasic"
+    },
+    {
+      "id": "teeBasic",
+      "name": "Comfy Tee",
+      "description": "Soft, simple, a little bit of fur on it.",
+      "slot": "body",
+      "category": "shirt",
+      "style": "tee",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#F2F2F2", "#3E7CC9", "#F2B233"],
+      "acquisition": { "kind": "free" },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "teeBasic"
+    },
+    {
+      "id": "capBasic",
+      "name": "Ball Cap",
+      "description": "Worn forwards. Usually.",
+      "slot": "head",
+      "category": "hat",
+      "style": "cap",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#D64545", "#2E5E9E", "#3B3B3B"],
+      "acquisition": { "kind": "free" },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "capBasic"
+    },
+    {
+      "id": "nameBadge",
+      "name": "Name Badge",
+      "description": "HELLO my name is: Good Boy.",
+      "slot": "neck",
+      "category": "necklace",
+      "style": "lanyard",
+      "collection": "corporate",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#3E7CC9", "#D64545"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "careerLevel", "value": 1 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "nameBadge"
+    },
+    {
+      "id": "necktie",
+      "name": "Power Tie",
+      "description": "For the dog who means business.",
+      "slot": "neck",
+      "category": "tie",
+      "style": "necktie",
+      "collection": "corporate",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#C0392B", "#2E5E9E", "#2B2B2B"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "careerLevel", "value": 2 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "necktie"
+    },
+    {
+      "id": "suitJacket",
+      "name": "Corner Office Suit",
+      "description": "Tailored for a tail.",
+      "slot": "body",
+      "category": "suit",
+      "style": "suit",
+      "collection": "corporate",
+      "rarity": "rare",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#2F3A4A", "#4A4A4A", "#6B4E3A"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "careerLevel", "value": 3 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "suitJacket"
+    },
+    {
+      "id": "briefcase",
+      "name": "Briefcase",
+      "description": "Contains one (1) tennis ball and some important papers.",
+      "slot": "held",
+      "category": "heldItem",
+      "style": "briefcase",
+      "collection": "corporate",
+      "rarity": "rare",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#6B4423", "#2B2B2B"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "careerLevel", "value": 4 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "briefcase"
+    },
+    {
+      "id": "readingGlasses",
+      "name": "Reading Glasses",
+      "description": "For reviewing the quarterly bone report.",
+      "slot": "eyes",
+      "category": "glasses",
+      "style": "glasses",
+      "collection": "corporate",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#2B2B2B", "#8B5A2B"],
+      "acquisition": { "kind": "goldenBones", "price": 30 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "readingGlasses"
+    },
+    {
+      "id": "goldenBriefcase",
+      "name": "Golden Briefcase",
+      "description": "Reward for completing Corporate Canine.",
+      "slot": "held",
+      "category": "heldItem",
+      "style": "briefcase",
+      "rarity": "legendary",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#E8B923"],
+      "acquisition": { "kind": "collectionReward" },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "goldenBriefcase"
+    },
+    {
+      "id": "hardHat",
+      "name": "Hard Hat",
+      "description": "Safety first, digging second.",
+      "slot": "head",
+      "category": "helmet",
+      "style": "hardhat",
+      "collection": "workingDogs",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#F2C230", "#F28C28", "#FFFFFF"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "businessesOwned", "value": 2, "target": "backyard" }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "hardHat"
+    },
+    {
+      "id": "hiVisVest",
+      "name": "Hi-Vis Vest",
+      "description": "Seen from three yards away.",
+      "slot": "body",
+      "category": "uniform",
+      "style": "vest",
+      "collection": "workingDogs",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#C6E83A", "#F28C28"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "totalLevels", "value": 100, "target": "backyard" }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "hiVisVest"
+    },
+    {
+      "id": "workBoots",
+      "name": "Work Boots",
+      "description": "Four of them, naturally.",
+      "slot": "feet",
+      "category": "shoes",
+      "style": "boots",
+      "collection": "workingDogs",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#8B5A2B", "#3B3B3B"],
+      "acquisition": { "kind": "goldenBones", "price": 25 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "workBoots"
+    },
+    {
+      "id": "topHat",
+      "name": "Top Hat",
+      "description": "Positively distinguished.",
+      "slot": "head",
+      "category": "hat",
+      "style": "tophat",
+      "collection": "highSociety",
+      "rarity": "rare",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#2B2B2B", "#5A3E2B"],
+      "acquisition": { "kind": "goldenBones", "price": 60 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "topHat"
+    },
+    {
+      "id": "monocle",
+      "name": "Monocle",
+      "description": "One eye on the market.",
+      "slot": "eyes",
+      "category": "glasses",
+      "style": "monocle",
+      "collection": "highSociety",
+      "rarity": "rare",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#D4AF37"],
+      "acquisition": { "kind": "goldenBones", "price": 40 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "monocle"
+    },
+    {
+      "id": "bowTie",
+      "name": "Bow Tie",
+      "description": "Black tie optional. Bow tie mandatory.",
+      "slot": "neck",
+      "category": "bowTie",
+      "style": "bowtie",
+      "collection": "highSociety",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#2B2B2B", "#C0392B", "#2E86C1"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "lifetimeEarnings", "value": 1000000 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "bowTie"
+    },
+    {
+      "id": "pearls",
+      "name": "Pearl Necklace",
+      "description": "Classic Maple Street elegance.",
+      "slot": "neck",
+      "category": "necklace",
+      "style": "pearls",
+      "collection": "highSociety",
+      "rarity": "epic",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#F5F0E6", "#F7C6D9"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "territoryUnlocked", "value": 1, "target": "mapleStreet" }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "pearls"
+    },
+    {
+      "id": "spaceHelmet",
+      "name": "Space Helmet",
+      "description": "One small step for dog.",
+      "slot": "head",
+      "category": "helmet",
+      "style": "dome",
+      "collection": "spaceCadets",
+      "rarity": "epic",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#DDE8F0"],
+      "acquisition": { "kind": "goldenBones", "price": 80 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "spaceHelmet"
+    },
+    {
+      "id": "spaceSuit",
+      "name": "Space Suit",
+      "description": "Rated for zero gravity and full zoomies.",
+      "slot": "body",
+      "category": "costume",
+      "style": "spacesuit",
+      "collection": "spaceCadets",
+      "rarity": "epic",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#F4F4F4", "#F28C28"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "lifetimeEarnings", "value": 1000000000 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "spaceSuit"
+    },
+    {
+      "id": "jetpack",
+      "name": "Jetpack",
+      "description": "Too heavy for the tiniest pups.",
+      "slot": "back",
+      "category": "backpack",
+      "style": "jetpack",
+      "collection": "spaceCadets",
+      "rarity": "legendary",
+      "compatibleArchetypes": ["compactMuscular", "athleticMuscular", "longBodied", "smallSturdy", "mediumAthletic", "mediumRugged", "largeAthletic", "largeFluffy", "giantHeavy", "tallSlender"],
+      "colors": ["#9AA5B1", "#D64545"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "prestigeCount", "value": 1 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "jetpack"
+    },
+    {
+      "id": "crown",
+      "name": "Royal Crown",
+      "description": "Heavy is the head that wears the crown. Worth it.",
+      "slot": "head",
+      "category": "crown",
+      "style": "crown",
+      "collection": "medievalMutts",
+      "rarity": "legendary",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#E8B923", "#C0C7CE"],
+      "acquisition": { "kind": "goldenBones", "price": 120 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "crown"
+    },
+    {
+      "id": "royalCape",
+      "name": "Royal Cape",
+      "description": "Flows majestically during zoomies.",
+      "slot": "back",
+      "category": "cape",
+      "style": "cape",
+      "collection": "medievalMutts",
+      "rarity": "epic",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#8E1B3A", "#2E3F9E"],
+      "acquisition": { "kind": "goldenBones", "price": 70 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "royalCape",
+      "layer": 25
+    },
+    {
+      "id": "foamSword",
+      "name": "Foam Sword",
+      "description": "Squeaks on impact.",
+      "slot": "held",
+      "category": "heldItem",
+      "style": "sword",
+      "collection": "medievalMutts",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#B0BEC5", "#F2B233"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "dogsOwned", "value": 3 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "foamSword"
+    },
+    {
+      "id": "beanie",
+      "name": "Cozy Beanie",
+      "description": "Nap-ready headwear.",
+      "slot": "head",
+      "category": "hat",
+      "style": "beanie",
+      "collection": "couchPotato",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#7E57C2", "#26A69A", "#EF5350"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "dogsOwned", "value": 2 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "beanie"
+    },
+    {
+      "id": "sweaterCozy",
+      "name": "Cozy Sweater",
+      "description": "Hand-knitted, paw-tested.",
+      "slot": "body",
+      "category": "sweater",
+      "style": "sweater",
+      "collection": "couchPotato",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#B5651D", "#5C6BC0", "#8BC34A"],
+      "acquisition": { "kind": "goldenBones", "price": 20 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "sweaterCozy"
+    },
+    {
+      "id": "slippers",
+      "name": "Bunny Slippers",
+      "description": "The bunnies are friends now.",
+      "slot": "feet",
+      "category": "shoes",
+      "style": "slippers",
+      "collection": "couchPotato",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#F8BBD0", "#FFFFFF"],
+      "acquisition": { "kind": "goldenBones", "price": 25 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "slippers"
+    },
+    {
+      "id": "tvRemote",
+      "name": "TV Remote",
+      "description": "Controls the squirrel channel.",
+      "slot": "held",
+      "category": "heldItem",
+      "style": "remote",
+      "collection": "couchPotato",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#3B3B3B"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "itemsOwned", "value": 10 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "tvRemote"
+    },
+    {
+      "id": "leatherJacket",
+      "name": "Leather Jacket",
+      "description": "Fluffy coats won't zip it up.",
+      "slot": "body",
+      "category": "jacket",
+      "style": "jacket",
+      "collection": "punkPuppies",
+      "rarity": "rare",
+      "compatibleArchetypes": ["compactMuscular", "athleticMuscular", "longBodied", "smallDelicate", "smallSturdy", "mediumAthletic", "mediumRugged", "largeAthletic", "largeFluffy", "giantHeavy", "tallSlender"],
+      "colors": ["#2B2B2B", "#6D4C41"],
+      "acquisition": { "kind": "goldenBones", "price": 50 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "leatherJacket"
+    },
+    {
+      "id": "studdedCollar",
+      "name": "Studded Collar",
+      "description": "Soft studs. Tough look.",
+      "slot": "neck",
+      "category": "collar",
+      "style": "studded",
+      "collection": "punkPuppies",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#2B2B2B", "#8E1B3A"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "breedsCollected", "value": 3 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "studdedCollar"
+    },
+    {
+      "id": "shades",
+      "name": "Cool Shades",
+      "description": "Too cool for obedience school.",
+      "slot": "eyes",
+      "category": "glasses",
+      "style": "sunglasses",
+      "collection": "punkPuppies",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#2B2B2B", "#C2185B"],
+      "acquisition": { "kind": "goldenBones", "price": 20 },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "shades"
+    },
+    {
+      "id": "patrolCap",
+      "name": "Patrol Cap",
+      "description": "Keeping the yard squirrel-free.",
+      "slot": "head",
+      "category": "hat",
+      "style": "policecap",
+      "collection": "pawEnforcement",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#1F3A68"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "businessLevel", "value": 10, "target": "watchtower" }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "patrolCap"
+    },
+    {
+      "id": "shinyBadge",
+      "name": "Shiny Badge",
+      "description": "Awarded for outstanding squirrel watch.",
+      "slot": "neck",
+      "category": "necklace",
+      "style": "badge",
+      "collection": "pawEnforcement",
+      "rarity": "rare",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#E8B923", "#C0C7CE"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "businessLevel", "value": 50, "target": "watchtower" }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "shinyBadge"
+    },
+    {
+      "id": "winterScarf",
+      "name": "Winter Scarf",
+      "description": "Free while Winter Woofland is on.",
+      "slot": "neck",
+      "category": "scarf",
+      "style": "scarf",
+      "collection": "winterWoofland",
+      "rarity": "common",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#D32F2F", "#2E7D32", "#1565C0"],
+      "acquisition": { "kind": "event" },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "winterScarf",
+      "seasonal": { "startMonth": 12, "startDay": 1, "endMonth": 1, "endDay": 15 }
+    },
+    {
+      "id": "festiveSweater",
+      "name": "Festive Sweater",
+      "description": "Ugly? No. Festive.",
+      "slot": "body",
+      "category": "sweater",
+      "style": "festive",
+      "collection": "winterWoofland",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#C62828", "#2E7D32"],
+      "acquisition": { "kind": "event" },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "festiveSweater",
+      "seasonal": { "startMonth": 12, "startDay": 1, "endMonth": 1, "endDay": 15 }
+    },
+    {
+      "id": "pomHat",
+      "name": "Pom-Pom Hat",
+      "description": "Pom-pom included at no extra charge.",
+      "slot": "head",
+      "category": "hat",
+      "style": "pompom",
+      "collection": "winterWoofland",
+      "rarity": "uncommon",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#C62828", "#FFFFFF"],
+      "acquisition": { "kind": "event" },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "pomHat",
+      "seasonal": { "startMonth": 12, "startDay": 1, "endMonth": 1, "endDay": 15 }
+    },
+    {
+      "id": "butterflyWings",
+      "name": "Butterfly Wings",
+      "description": "They flutter. They don't fly. Probably.",
+      "slot": "back",
+      "category": "wings",
+      "style": "wings",
+      "rarity": "epic",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#FFB3E6", "#9AD0FF"],
+      "acquisition": {
+        "kind": "unlock",
+        "condition": { "kind": "collectionsCompleted", "value": 2 }
+      },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "butterflyWings",
+      "layer": 25,
+      "animated": true
+    },
+    {
+      "id": "sparkleAura",
+      "name": "Sparkle Aura",
+      "description": "Example premium cosmetic. Not for sale in this build.",
+      "slot": "effect",
+      "category": "effect",
+      "style": "sparkles",
+      "rarity": "mythic",
+      "compatibleArchetypes": ["*"],
+      "colors": ["#FFE082"],
+      "acquisition": { "kind": "store" },
+      "animations": ["idle", "sit", "walk", "happy", "celebrate", "work"],
+      "assetKey": "sparkleAura",
+      "animated": true
+    }
+  ],
+  "collections": [
+    {
+      "id": "corporate",
+      "name": "Corporate Canine",
+      "description": "Earned by climbing the career ladder.",
+      "released": true,
+      "rewardTitle": "Top Dog",
+      "rewardItemID": "goldenBriefcase"
+    },
+    {
+      "id": "workingDogs",
+      "name": "Working Dogs",
+      "description": "Gear for dogs who get their paws dirty.",
+      "released": true,
+      "rewardTitle": "Hardest Worker"
+    },
+    {
+      "id": "highSociety",
+      "name": "High Society",
+      "description": "For the finer things in kibble.",
+      "released": true,
+      "rewardTitle": "Dog of Distinction"
+    },
+    { "id": "spaceCadets", "name": "Space Cadets", "description": "To the moon (and the dog park).", "released": true, "rewardTitle": "Space Ace" },
+    {
+      "id": "medievalMutts",
+      "name": "Medieval Mutts",
+      "description": "Knights, capes and very good boys.",
+      "released": true,
+      "rewardTitle": "Knight of the Round Kibble"
+    },
+    { "id": "couchPotato", "name": "Couch Potato", "description": "Comfort first. Then a nap.", "released": true, "rewardTitle": "Professional Napper" },
+    { "id": "punkPuppies", "name": "Punk Puppies", "description": "Rebel without a paws.", "released": true, "rewardTitle": "Rebel Without a Paws" },
+    {
+      "id": "pawEnforcement",
+      "name": "Paw Enforcement",
+      "description": "Protecting the yard from squirrels.",
+      "released": true,
+      "rewardTitle": "Chief of Squirrel Watch"
+    },
+    {
+      "id": "winterWoofland",
+      "name": "Winter Woofland (seasonal)",
+      "description": "Free to claim from Dec 1 to Jan 15.",
+      "released": true,
+      "rewardTitle": "Snow Pup"
+    },
+    { "id": "barkAfterDark", "name": "Bark After Dark", "description": "Nightlife looks. Planned.", "released": false },
+    { "id": "caribbean", "name": "Good Boys of the Caribbean", "description": "Pirate looks. Planned.", "released": false },
+    { "id": "barkitecture", "name": "Barkitecture", "description": "Builder and architect looks. Planned.", "released": false },
+    { "id": "pawAndOrder", "name": "Paw & Order", "description": "Courtroom looks. Planned.", "released": false },
+    { "id": "postApawcalypse", "name": "Post-Apawcalypse", "description": "Wasteland looks. Planned.", "released": false }
+  ],
+  "rarities": [
+    { "id": "common", "name": "Common", "colorHex": "#8C8C8C", "order": 0 },
+    { "id": "uncommon", "name": "Uncommon", "colorHex": "#43A047", "order": 1 },
+    { "id": "rare", "name": "Rare", "colorHex": "#1E88E5", "order": 2 },
+    { "id": "epic", "name": "Epic", "colorHex": "#8E24AA", "order": 3 },
+    { "id": "legendary", "name": "Legendary", "colorHex": "#FB8C00", "order": 4 },
+    { "id": "mythic", "name": "Mythic", "colorHex": "#E91E63", "order": 5 }
+  ],
+  "careerLadder": [
+    { "title": "Trainee", "xpRequired": 0, "profitBonus": 0.05 },
+    { "title": "Associate", "xpRequired": 600, "profitBonus": 0.1 },
+    { "title": "Supervisor", "xpRequired": 2700, "profitBonus": 0.15 },
+    { "title": "Manager", "xpRequired": 7200, "profitBonus": 0.25 },
+    { "title": "Director", "xpRequired": 21600, "profitBonus": 0.4 },
+    { "title": "Executive", "xpRequired": 57600, "profitBonus": 0.6 },
+    { "title": "Chairdog", "xpRequired": 144000, "profitBonus": 1.0 }
+  ],
+  "kennel": {
+    "adoptionSlots": [
+      { "kind": "businessesOwned", "value": 3, "target": "backyard" },
+      { "kind": "lifetimeEarnings", "value": 100000 },
+      { "kind": "lifetimeEarnings", "value": 2500000 },
+      { "kind": "territoryUnlocked", "value": 1, "target": "mapleStreet" },
+      { "kind": "prestigeCount", "value": 1 },
+      { "kind": "lifetimeEarnings", "value": 1000000000.0 },
+      { "kind": "territoryUnlocked", "value": 1, "target": "downtown" },
+      { "kind": "prestigeCount", "value": 3 }
+    ],
+    "freeOutfitPresets": 3,
+    "maxOutfitPresets": 10,
+    "maxHistoryEntries": 30,
+    "offlineXPEfficiency": 0.5,
+    "skillXPPerLevel": 3600,
+    "skillMaxLevel": 10,
+    "skillBonusPerLevel": 0.02
+  }
+}

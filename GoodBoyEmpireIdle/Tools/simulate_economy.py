@@ -8,6 +8,7 @@ to check first-session pacing after editing the config, without Xcode:
 
     python3 Tools/simulate_economy.py            # 60 simulated minutes
     python3 Tools/simulate_economy.py --minutes 120
+    python3 Tools/simulate_economy.py --jobs     # also model dog careers (characters.json)
 
 It also validates the JSON structure (same rules as EconomyConfig.validate()).
 Real players are slower than the bot; treat the times as a lower bound.
@@ -20,6 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, "..", "GoodBoyEmpireIdle", "Config", "economy.json")
+CHARACTERS = os.path.join(HERE, "..", "GoodBoyEmpireIdle", "Config", "characters.json")
 
 
 # ---------------------------------------------------------------- formulas
@@ -71,6 +73,8 @@ class Game:
         self.run = 0.0
         self.pedigree = 0
         self.active = cfg["territories"][0]["id"]
+        self.ladder = None          # career ladder when --jobs is on
+        self.dogs = []              # [{"xp": seconds, "rung": i, "job": business id or None}]
         self.bconf = {}
         for tc in cfg["territories"]:
             for b in tc["businesses"]:
@@ -112,7 +116,14 @@ class Game:
         tc, b = self.bconf[bid]
         m = self.milestone_factor(b, self.level(bid), "profit") * self.global_factor(tc["id"]) * tc["incomeMultiplier"]
         m *= 1 + self.pedigree * self.cfg["prestige"]["profitBonusPerPoint"]
-        return m * (1 + self.managed_stats(bid)["profit"])
+        return m * (1 + self.managed_stats(bid)["profit"]) * self.job_factor(bid)
+
+    def job_factor(self, bid):
+        """Career bonus of the dog working at this business (Kennel.swift jobFactor, without skills)."""
+        for d in self.dogs:
+            if d["job"] == bid:
+                return 1 + self.ladder[d["rung"]]["profitBonus"]
+        return 1.0
 
     def speed(self, bid):
         _, b = self.bconf[bid]
@@ -154,12 +165,39 @@ class Game:
                     n = math.floor(bs["progress"])
                     bs["progress"] -= n
                     self.credit(tc["id"], n * self.revenue(b["id"]))
+        for d in self.dogs:
+            if d["job"] is not None and self.level(d["job"]) > 0:
+                d["xp"] += dt
         self.t += dt
 
 
 # ---------------------------------------------------------------- bot
-def run(cfg, minutes):
+def staff(g, cfg, chars, tc):
+    """Kennel bot: adopt into open spaces, promote, best dogs to best businesses."""
+    named = sum(1 for m in cfg["managers"] if g.managers[m["id"]]["recruited"])
+    def met(c):
+        k, v = c["kind"], c["value"]
+        if k == "lifetimeEarnings": return g.lifetime >= v
+        if k == "businessesOwned": return sum(1 for b in g.terr[c["target"]]["biz"].values() if b["level"] > 0) >= v
+        if k == "territoryUnlocked": return g.terr[c["target"]]["unlocked"]
+        return False  # prestigeCount etc.: the bot never prestiges
+    adopted = sum(1 for slot in chars["kennel"]["adoptionSlots"] if met(slot))
+    while len(g.dogs) < named + adopted:
+        g.dogs.append({"xp": 0.0, "rung": 0, "job": None})
+    for d in g.dogs:
+        while d["rung"] + 1 < len(g.ladder) and d["xp"] >= g.ladder[d["rung"] + 1]["xpRequired"]:
+            d["rung"] += 1
+    open_biz = sorted((b["id"] for b in tc["businesses"] if g.level(b["id"]) > 0), key=g.rate, reverse=True)
+    for d in g.dogs:
+        d["job"] = None
+    for d, bid in zip(sorted(g.dogs, key=lambda d: -d["rung"]), open_biz):
+        d["job"] = bid
+
+
+def run(cfg, minutes, chars=None):
     g = Game(cfg)
+    if chars:
+        g.ladder = chars["careerLadder"]
     events = {}
 
     def mark(name):
@@ -173,6 +211,11 @@ def run(cfg, minutes):
         tid = g.active
         ts = g.terr[tid]
         tc = next(t for t in cfg["territories"] if t["id"] == tid)
+        if chars and int(g.t * 10) % 50 == 0:
+            staff(g, cfg, chars, tc)
+            for d in g.dogs:
+                if d["rung"] >= 1: mark("first promotion")
+                if d["rung"] >= 3: mark("first Manager")
 
         owned = sum(1 for b in tc["businesses"] if ts["biz"][b["id"]]["level"] > 0)
 
@@ -276,6 +319,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--config", default=CONFIG)
+    ap.add_argument("--jobs", action="store_true", help="model dog careers from characters.json")
     a = ap.parse_args()
     with open(a.config) as f:
         cfg = json.load(f)
@@ -285,7 +329,12 @@ def main():
         sys.exit(1)
     print("config OK:", sum(len(t["businesses"]) for t in cfg["territories"]), "businesses,",
           len(cfg["managers"]), "dogs,", len(cfg["achievements"]), "achievements")
-    g, events = run(cfg, a.minutes)
+    chars = None
+    if a.jobs:
+        with open(CHARACTERS) as f:
+            chars = json.load(f)
+        print("modelling careers: every dog works, best dogs at the best businesses")
+    g, events = run(cfg, a.minutes, chars)
     for name, t in sorted(events.items(), key=lambda kv: kv[1]):
         print(f"  {fmt(t):>9}  {name}")
     print(f"after {a.minutes:.0f} min: lifetime {g.lifetime:.3g}, "

@@ -45,11 +45,14 @@ public struct PurchasePreview: Equatable {
 /// unit tests and balancing simulations.
 public struct IdleSimulation {
     public let config: EconomyConfig
+    /// Character content (characters.json). `.empty` disables every kennel rule.
+    public let catalog: CharacterCatalog
     private let businessIndex: [String: (territory: Int, business: Int)]
     public static let maxValue: Double = 1e300
 
-    public init(config: EconomyConfig) {
+    public init(config: EconomyConfig, catalog: CharacterCatalog = .empty) {
         self.config = config
+        self.catalog = catalog
         var index: [String: (territory: Int, business: Int)] = [:]
         for (ti, t) in config.territories.enumerated() {
             for (bi, b) in t.businesses.enumerated() { index[b.id] = (ti, bi) }
@@ -142,6 +145,7 @@ public struct IdleSimulation {
         if let d = s.starterDog, config.breed(d.breedID) == nil {
             s.starterDog = StarterDog(breedID: config.starterBreeds[0].id, name: d.name)
         }
+        normalizeKennel(&s, now: s.lastActiveAt)
     }
 
     // MARK: - Managers (dogs)
@@ -178,6 +182,7 @@ public struct IdleSimulation {
 
     /// The player's first dog's name ("Your dog" until it is chosen).
     public func displayName(_ m: ManagerConfig, _ s: GameState) -> String {
+        if let d = s.kennel.dog(forTemplate: m.id) { return d.name }
         guard m.kind == .starter else { return m.name }
         return s.starterDog?.name ?? "Your dog"
     }
@@ -189,6 +194,9 @@ public struct IdleSimulation {
     }
 
     public func portrait(_ m: ManagerConfig, _ s: GameState) -> ManagerPortrait {
+        if m.portrait.artAsset == nil, let d = s.kennel.dog(forTemplate: m.id), let look = catalog.resolve(d.appearance) {
+            return look.portrait
+        }
         guard m.kind == .starter, let d = s.starterDog, let b = config.breed(d.breedID) else { return m.portrait }
         return b.portrait
     }
@@ -265,6 +273,7 @@ public struct IdleSimulation {
         m *= abilityFactor(.profitManaged, ref, s, now: now)
         m *= abilityFactor(.profitAll, ref, s, now: now)
         m *= 1 + managedStats(ref, s).profit
+        m *= jobFactor(ref, s)
         return m
     }
 
@@ -328,6 +337,11 @@ public struct IdleSimulation {
         case .managersRecruited: return Double(config.managers.filter { isRecruited($0.id, s) }.count)
         case .prestigeCount: return Double(s.prestigeCount)
         case .territoryUnlocked: return s.territories[territoryID]?.unlocked == true ? 1 : 0
+        case .dogsOwned: return Double(s.kennel.dogs.count)
+        case .breedsCollected: return Double(s.kennel.discoveredBreeds.count)
+        case .careerLevel: return Double(s.kennel.dogs.map(\.careerRung).max() ?? -1)
+        case .itemsOwned: return Double(s.kennel.ownedItems.count)
+        case .collectionsCompleted: return Double(s.kennel.completedCollections.count)
         }
     }
 
@@ -368,6 +382,7 @@ public struct IdleSimulation {
             }
         }
         s.activeBoosts.removeAll { $0.expiresAt <= now }
+        accrueCareerXP(&s, seconds: dt)
         return events
     }
 
@@ -440,6 +455,7 @@ public struct IdleSimulation {
         guard let breed = config.breed(breedID) else { return .unavailable("Unknown breed") }
         s.starterDog = StarterDog(breedID: breed.id, name: Self.cleanDogName(rawName, fallback: breed.suggestedName))
         s.managers[config.starterManager.id, default: ManagerState()].recruited = true
+        syncStarterCharacter(&s, now: s.lastActiveAt, breedChanged: true)
         return .ok
     }
 
@@ -465,6 +481,7 @@ public struct IdleSimulation {
         s.territories[territory]!.coins -= m.recruitCostCoins
         s.goldenBones -= m.recruitCostGoldenBones
         s.managers[id, default: ManagerState()].recruited = true
+        syncTemplateCharacters(&s, now: s.lastActiveAt)
         return .ok
     }
 
@@ -577,6 +594,7 @@ public struct IdleSimulation {
         if let h = g.extraOfflineHours { s.purchases.extraOfflineHours += h }
         if let w = g.timeWarpSeconds { _ = timeWarp(seconds: w, &s, now: now) }
         for d in g.dogs ?? [] where config.manager(d) != nil { s.managers[d, default: ManagerState()].recruited = true }
+        syncTemplateCharacters(&s, now: now)
         return .ok
     }
 
@@ -782,6 +800,7 @@ public struct IdleSimulation {
             }
         }
 
+        accrueCareerXP(&s, seconds: credited * catalog.kennel.offlineXPEfficiency)
         s.lastActiveAt = now
         s.stats.offlineSessions += 1
         var report = OfflineReport(creditedSeconds: credited, awaySeconds: away, capSeconds: cap,

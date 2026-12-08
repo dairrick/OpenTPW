@@ -914,6 +914,41 @@
       "description": "Reach 1,000 total levels in the Backyard.",
       "condition": { "kind": "totalLevels", "value": 1000, "target": "backyard" },
       "rewardGoldenBones": 30
+    },
+    {
+      "id": "adopt1",
+      "name": "Growing Family",
+      "description": "Have 3 dogs in your kennel.",
+      "condition": { "kind": "dogsOwned", "value": 3 },
+      "rewardGoldenBones": 15
+    },
+    {
+      "id": "breeds5",
+      "name": "Breed Book Beginner",
+      "description": "Discover 5 breeds.",
+      "condition": { "kind": "breedsCollected", "value": 5 },
+      "rewardGoldenBones": 20
+    },
+    {
+      "id": "promoted",
+      "name": "You're Promoted!",
+      "description": "Promote a dog to Associate.",
+      "condition": { "kind": "careerLevel", "value": 1 },
+      "rewardGoldenBones": 10
+    },
+    {
+      "id": "cornerOffice",
+      "name": "Corner Office",
+      "description": "Promote a dog to Manager.",
+      "condition": { "kind": "careerLevel", "value": 3 },
+      "rewardGoldenBones": 30
+    },
+    {
+      "id": "fashionHound",
+      "name": "Fashion Hound",
+      "description": "Complete 2 wardrobe collections.",
+      "condition": { "kind": "collectionsCompleted", "value": 2 },
+      "rewardGoldenBones": 25
     }
   ],
   "tutorial": [

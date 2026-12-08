@@ -135,7 +135,8 @@ public struct Settings: Codable, Hashable {
 /// `saveGeneration` exist so a future cloud sync can resolve conflicts.
 public struct GameState: Codable, Hashable {
     /// 2: businesses run on their own, dogs manage by specialty, starter dog.
-    public static let currentSchemaVersion = 2
+    /// 3: individually owned dogs (kennel): looks, wardrobe, outfits, careers.
+    public static let currentSchemaVersion = 3
 
     public var schemaVersion: Int = GameState.currentSchemaVersion
     public var deviceID: String = UUID().uuidString
@@ -151,6 +152,8 @@ public struct GameState: Codable, Hashable {
     public var managers: [String: ManagerState] = [:]
     /// nil until the player has picked and named their first dog.
     public var starterDog: StarterDog?
+    /// Individually owned dogs, wardrobe and collection progress.
+    public var kennel = KennelState()
 
     public var goldenBones: Double = 0
     public var pedigree: Double = 0
@@ -183,6 +186,7 @@ public struct GameState: Codable, Hashable {
         territories = try c.decodeIfPresent([String: TerritoryState].self, forKey: .territories) ?? [:]
         managers = try c.decodeIfPresent([String: ManagerState].self, forKey: .managers) ?? [:]
         starterDog = try c.decodeIfPresent(StarterDog.self, forKey: .starterDog)
+        kennel = try c.decodeIfPresent(KennelState.self, forKey: .kennel) ?? KennelState()
         goldenBones = try c.decodeIfPresent(Double.self, forKey: .goldenBones) ?? 0
         pedigree = try c.decodeIfPresent(Double.self, forKey: .pedigree) ?? 0
         lifetimeEarnings = try c.decodeIfPresent(Double.self, forKey: .lifetimeEarnings) ?? 0

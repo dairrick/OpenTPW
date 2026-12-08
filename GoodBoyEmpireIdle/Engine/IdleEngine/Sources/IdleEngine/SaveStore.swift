@@ -33,7 +33,7 @@ public enum SaveError: Error, Equatable {
 /// tried. Added here: a generation guard so a fresh/reset state can never
 /// silently overwrite real progress.
 public final class FileSaveStore: SaveStore {
-    public static let currentSchemaVersion = 2
+    public static let currentSchemaVersion = 3
 
     struct Envelope: Codable {
         var schemaVersion: Int
@@ -105,6 +105,17 @@ public final class FileSaveStore: SaveStore {
             if var state = env["state"] as? [String: Any] {
                 state["schemaVersion"] = 2
                 state["tutorialStep"] = 0
+                env["state"] = state
+            }
+            return env
+        },
+        // v0.2 -> v0.3: individually owned dogs. The kennel is built from the
+        // starter and recruited dogs by `IdleSimulation.normalize` on load.
+        2: { old in
+            var env = old
+            env["schemaVersion"] = 3
+            if var state = env["state"] as? [String: Any] {
+                state["schemaVersion"] = 3
                 env["state"] = state
             }
             return env
