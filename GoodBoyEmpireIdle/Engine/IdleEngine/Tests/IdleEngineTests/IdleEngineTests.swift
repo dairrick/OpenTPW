@@ -182,8 +182,9 @@ final class SimulationTests: XCTestCase {
     func testPrestigeResetsRunButKeepsPermanentProgress() {
         var s = sim.newGame(now: t0)
         XCTAssertFalse(sim.canPrestige(s))
-        _ = sim.recruit("yeti", &s) // not affordable yet
+        XCTAssertEqual(sim.recruit("yeti", &s), .locked, "Yeti appears once two Backyard businesses are owned")
         sim.credit(1e9, to: "backyard", &s)
+        XCTAssertEqual(sim.buy(dig, amount: .count(1), &s, now: t0), 1)
         XCTAssertEqual(sim.recruit("yeti", &s), .ok)
         sim.assign("diesel", to: stand, &s)
         s.goldenBones = 77

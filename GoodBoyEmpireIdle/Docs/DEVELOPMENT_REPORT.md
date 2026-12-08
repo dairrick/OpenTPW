@@ -95,7 +95,7 @@ kept in the original for comparison and are good candidates for later (see §8).
 
 ## 6. Known limitations and open issues
 
-1. **Not compiled.** No Swift toolchain was available here (installing one was blocked). Expect small compile fixes on first build; the riskiest spots are SwiftUI type-checking in large view bodies and Swift 6 concurrency warnings.
+1. **App not yet compiled.** The IdleEngine package builds on macOS (Dec 8, 2026): 24 of 25 tests passed; the one failure was a test that forgot Yeti's reveal condition and has been fixed (re-run pending). The iOS app target has not been built yet. Expect small compile fixes on its first build; the riskiest spots are SwiftUI type-checking in large view bodies and Swift 6 concurrency warnings.
 2. The Xcode project uses the Xcode 16 synchronized-folder format (objectVersion 77); older Xcode versions can't open it.
 3. Engine tests aren't wired into the app scheme's ⌘U; run them from the package (README §2).
 4. Business art is placeholder SF Symbols; Astro and Mildred have no art.
